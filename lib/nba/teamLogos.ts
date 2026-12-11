@@ -33,6 +33,8 @@ const TEAMS: Record<string, TeamEntry> = {
   'Washington Wizards':     { espn: 'wsh',  abbr: 'WAS' },
 }
 
+export const TEAM_NAMES: readonly string[] = Object.keys(TEAMS)
+
 export function teamLogoUrl(teamName: string): string | null {
   const entry = TEAMS[teamName]
   if (!entry) return null

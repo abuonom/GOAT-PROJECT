@@ -1,0 +1,159 @@
+import { HOUR_WEIGHTS, HOURS_PER_DAY } from './config'
+import type { Availability, CommonWindow, PlayoffState, Round, Series, SeriesReport, Side } from './types'
+
+export function availabilityKey(seriesId: string, side: Side): string {
+  return `${seriesId}:${side}`
+}
+
+export function emptyAvailability(days: number): Availability {
+  return Array.from({ length: days }, () => Array<boolean>(HOURS_PER_DAY).fill(false))
+}
+
+/** Porta una disponibilità alla lunghezza esatta del turno (giorni mancanti vuoti, in più scartati). */
+export function normalizeAvailability(avail: Availability | undefined, days: number): Availability {
+  return Array.from({ length: days }, (_, day) =>
+    Array.from({ length: HOURS_PER_DAY }, (_, hour) => avail?.[day]?.[hour] === true),
+  )
+}
+
+export function toggleHour(avail: Availability, day: number, hour: number): Availability {
+  return avail.map((hours, d) => (d === day ? hours.map((free, h) => (h === hour ? !free : free)) : hours))
+}
+
+/** Imposta tutte le ore con peso > `minWeight` di un giorno (o di tutti, se `day` è null) a `value`. */
+export function setHours(avail: Availability, day: number | null, value: boolean, minWeight = 0): Availability {
+  return avail.map((hours, d) =>
+    day === null || d === day ? hours.map((free, h) => (HOUR_WEIGHTS[h] > minWeight ? value : free)) : hours,
+  )
+}
+
+/** Tutte le sere (ore con peso massimo) di un giorno, o di tutti i giorni se `day` è null. */
+export function fillEvenings(avail: Availability, day: number | null): Availability {
+  const eveningWeight = Math.max(...HOUR_WEIGHTS)
+  return avail.map((hours, d) =>
+    day === null || d === day ? hours.map((free, h) => (HOUR_WEIGHTS[h] === eveningWeight ? true : free)) : hours,
+  )
+}
+
+export function clearAvailability(avail: Availability): Availability {
+  return avail.map(hours => hours.map(() => false))
+}
+
+export function weightedScore(avail: Availability): number {
+  return avail.reduce(
+    (total, hours) => total + hours.reduce((sum, free, hour) => (free ? sum + HOUR_WEIGHTS[hour] : sum), 0),
+    0,
+  )
+}
+
+export function hasAnyHour(avail: Availability): boolean {
+  return avail.some(hours => hours.some(Boolean))
+}
+
+/**
+ * Finestre di ore libere per entrambi i GM. Le ore con peso 0 (notte) non contano mai come slot in comune.
+ * Le finestre sono ore consecutive nello stesso giorno.
+ */
+export function commonWindows(a: Availability, b: Availability, days: number): CommonWindow[] {
+  const windows: CommonWindow[] = []
+
+  for (let day = 0; day < days; day++) {
+    let startHour = -1
+    let weight = 0
+
+    // L'ora HOURS_PER_DAY è una sentinella: chiude la finestra ancora aperta a fine giornata.
+    for (let hour = 0; hour <= HOURS_PER_DAY; hour++) {
+      const isCommon = hour < HOURS_PER_DAY && a[day]?.[hour] === true && b[day]?.[hour] === true && HOUR_WEIGHTS[hour] > 0
+
+      if (isCommon) {
+        if (startHour < 0) startHour = hour
+        weight += HOUR_WEIGHTS[hour]
+      } else if (startHour >= 0) {
+        windows.push({ day, startHour, endHour: hour, weight })
+        startHour = -1
+        weight = 0
+      }
+    }
+  }
+
+  return windows
+}
+
+export function seriesReport(series: Series, round: Round, availA?: Availability, availB?: Availability): SeriesReport {
+  const days = round.durationDays
+  const a = normalizeAvailability(availA, days)
+  const b = normalizeAvailability(availB, days)
+  const windows = commonWindows(a, b, days)
+  const scoreA = weightedScore(a)
+  const scoreB = weightedScore(b)
+
+  return {
+    seriesId: series.id,
+    scoreA,
+    scoreB,
+    windows,
+    commonHours: windows.reduce((sum, w) => sum + (w.endHour - w.startHour), 0),
+    commonScore: windows.reduce((sum, w) => sum + w.weight, 0),
+    mostAvailable: scoreA === scoreB ? 'tie' : scoreA > scoreB ? 'A' : 'B',
+    noInputA: !hasAnyHour(a),
+    noInputB: !hasAnyHour(b),
+  }
+}
+
+export interface RoundSeriesReport {
+  series: Series
+  report: SeriesReport
+}
+
+/**
+ * Resoconto di fine turno: solo le serie non ancora giocate.
+ * Prima quelle senza nessuno slot in comune (le più urgenti), poi per punteggio in comune crescente.
+ */
+export function roundReport(state: PlayoffState, roundId: string): RoundSeriesReport[] {
+  const round = state.rounds.find(r => r.id === roundId)
+  if (!round) return []
+
+  return state.series
+    .filter(s => s.roundId === roundId && !s.played)
+    .map(series => ({
+      series,
+      report: seriesReport(
+        series,
+        round,
+        state.availability[availabilityKey(series.id, 'A')],
+        state.availability[availabilityKey(series.id, 'B')],
+      ),
+    }))
+    .sort((x, y) => x.report.commonScore - y.report.commonScore)
+}
+
+const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab']
+
+// Mezzogiorno UTC: nessun salto di giorno con i cambi d'ora o il fuso del browser.
+function noonUtc(isoDate: string, plusDays = 0): Date {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + plusDays, 12))
+}
+
+/** Somma `days` giorni a una data YYYY-MM-DD e restituisce YYYY-MM-DD. */
+export function addDays(isoDate: string, days: number): string {
+  return noonUtc(isoDate, days).toISOString().slice(0, 10)
+}
+
+/** Etichetta del giorno `dayIndex` di un turno che inizia a `startDate` (YYYY-MM-DD), es. "Gio 12/12". */
+export function dayLabel(startDate: string, dayIndex: number): string {
+  const date = noonUtc(startDate, dayIndex)
+  const dd = String(date.getUTCDate()).padStart(2, '0')
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0')
+  return `${WEEKDAYS[date.getUTCDay()]} ${dd}/${mm}`
+}
+
+export function formatWindow(startDate: string, w: CommonWindow): string {
+  const pad = (h: number) => `${String(h).padStart(2, '0')}:00`
+  return `${dayLabel(startDate, w.day)} ${pad(w.startHour)}-${pad(w.endHour)}`
+}
+
+/** Il turno è concluso se `today` (YYYY-MM-DD) è oltre l'ultimo giorno. */
+export function isRoundOver(round: Round, today: string): boolean {
+  return noonUtc(today).getTime() >= noonUtc(round.startDate, round.durationDays).getTime()
+}
