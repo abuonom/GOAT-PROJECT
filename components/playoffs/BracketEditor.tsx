@@ -2,7 +2,8 @@
 
 import TeamLogo from '@/components/TeamLogo'
 import { addDays } from '@/lib/playoffs/availability'
-import { MAX_ROUND_DAYS, MIN_ROUND_DAYS } from '@/lib/playoffs/config'
+import NumberField from './NumberField'
+import { MAX_BEST_OF, MAX_ROUND_DAYS, MIN_BEST_OF, MIN_ROUND_DAYS } from '@/lib/playoffs/config'
 import { updatePlayoffState } from '@/lib/playoffs/store'
 import { TEAM_NAMES } from '@/lib/nba/teamLogos'
 import type { PlayoffState, Round, Series } from '@/lib/playoffs/types'
@@ -18,11 +19,6 @@ const FIELD_STYLE: React.CSSProperties = {
 
 function newId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`
-}
-
-function clampDays(value: number): number {
-  if (!Number.isFinite(value)) return MIN_ROUND_DAYS
-  return Math.min(MAX_ROUND_DAYS, Math.max(MIN_ROUND_DAYS, Math.round(value)))
 }
 
 function patchRound(id: string, patch: Partial<Round>) {
@@ -88,8 +84,8 @@ export default function BracketEditor({ state, onOpenSeries }: Props) {
               </label>
               <label className="text-[10px] font-bold tracking-widest" style={{ color: 'var(--text-dim)' }}>
                 GIORNI
-                <input type="number" min={MIN_ROUND_DAYS} max={MAX_ROUND_DAYS} value={round.durationDays}
-                  onChange={e => patchRound(round.id, { durationDays: clampDays(Number(e.target.value)) })}
+                <NumberField value={round.durationDays} min={MIN_ROUND_DAYS} max={MAX_ROUND_DAYS}
+                  onCommit={durationDays => patchRound(round.id, { durationDays })}
                   className="mt-1 w-full rounded-lg px-3 py-2 text-sm font-semibold" style={FIELD_STYLE} />
               </label>
               <label className="text-[10px] font-bold tracking-widest" style={{ color: 'var(--text-dim)' }}>
@@ -122,8 +118,9 @@ export default function BracketEditor({ state, onOpenSeries }: Props) {
                   <div className="flex flex-wrap items-center gap-2">
                     <label className="text-[11px] flex items-center gap-1.5" style={{ color: 'var(--text-sec)' }}>
                       Al meglio di
-                      <input type="number" min={1} max={9} step={2} value={series.bestOf}
-                        onChange={e => patchSeries(series.id, { bestOf: Math.max(1, Math.round(Number(e.target.value)) || 1) })}
+                      <NumberField value={series.bestOf} min={MIN_BEST_OF} max={MAX_BEST_OF}
+                        onCommit={bestOf => patchSeries(series.id, { bestOf })}
+                        ariaLabel="Al meglio di"
                         className="w-14 rounded px-2 py-1 text-sm text-center" style={FIELD_STYLE} />
                     </label>
                     <label className="text-[11px] flex items-center gap-1.5" style={{ color: 'var(--text-sec)' }}>

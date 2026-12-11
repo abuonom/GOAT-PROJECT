@@ -22,3 +22,5 @@ export const DEFAULT_ROUNDS: ReadonlyArray<{ name: string; durationDays: number 
 
 export const MIN_ROUND_DAYS = 1
 export const MAX_ROUND_DAYS = 14
+export const MIN_BEST_OF = 1
+export const MAX_BEST_OF = 9
