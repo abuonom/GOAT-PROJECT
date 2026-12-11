@@ -9,9 +9,9 @@ const GUIDES: Record<Platform, { label: string; browser: string; steps: string[]
     label: 'iPhone',
     browser: 'Apri il sito con Safari (Chrome su iPhone non permette di installare).',
     steps: [
-      'Tocca il pulsante Condividi (il quadrato con la freccia verso l\'alto), in basso al centro.',
-      'Scorri il menu e scegli "Aggiungi alla schermata Home".',
-      'Conferma con "Aggiungi" in alto a destra.',
+      'Tocca ⋯ in basso a destra, poi "Condividi" (sulle versioni meno recenti di iOS il pulsante Condividi, con la freccia verso l\'alto, è già nella barra in basso).',
+      'Nel foglio che si apre scorri verso il basso fino a "Aggiungi alla schermata Home" (se non la vedi, tocca "Altro" in fondo all\'elenco).',
+      'Lascia attivo "Apri come app web" e conferma con "Aggiungi".',
     ],
   },
   android: {
