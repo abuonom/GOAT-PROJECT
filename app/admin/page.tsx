@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useProfile } from '@/hooks/useProfile'
+import TeamLogo from '@/components/TeamLogo'
 
 interface AdminUser {
   id: string
@@ -614,15 +615,18 @@ export default function AdminPage() {
                       style={{ background: 'var(--surface)', border: '1px solid var(--border)', opacity: isAct ? 0.6 : 1 }}>
                       {/* Row top: name + balance */}
                       <div className="flex items-center justify-between gap-3 mb-2">
-                        <div className="min-w-0">
-                          <div className="font-semibold text-sm truncate" style={{ color: 'var(--text)' }}>
-                            {row.displayName ?? row.email ?? row.userId.slice(0, 8)}
-                          </div>
-                          {row.franchiseName && (
-                            <div className="text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                              {row.franchiseAbbr} · {row.franchiseName}
+                        <div className="flex items-center gap-3 min-w-0">
+                          {row.franchiseName && <TeamLogo team={row.franchiseName} size={32} className="shrink-0" />}
+                          <div className="min-w-0">
+                            <div className="font-semibold text-sm truncate" style={{ color: 'var(--text)' }}>
+                              {row.displayName ?? row.email ?? row.userId.slice(0, 8)}
                             </div>
-                          )}
+                            {row.franchiseName && (
+                              <div className="text-[11px]" style={{ color: 'var(--text-dim)' }}>
+                                {row.franchiseAbbr} · {row.franchiseName}
+                              </div>
+                            )}
+                          </div>
                         </div>
                         <div className="font-display text-2xl font-black shrink-0"
                           style={{ color: row.balance > 0 ? 'var(--gold)' : 'var(--text-dim)' }}>
