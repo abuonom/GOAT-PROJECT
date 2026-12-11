@@ -83,8 +83,14 @@ export function normalizeConfirmed(flags: boolean[] | undefined, days: number): 
   return Array.from({ length: days }, (_, day) => flags?.[day] === true)
 }
 
-export function setDayConfirmed(flags: boolean[], day: number, value: boolean): boolean[] {
-  return flags.map((flag, d) => (d === day ? value : flag))
+/** Conferma un giorno. Non esiste l'operazione inversa: una disponibilità data non si cambia più. */
+export function confirmDay(flags: boolean[], day: number): boolean[] {
+  return flags.map((flag, d) => (d === day ? true : flag))
+}
+
+/** Applica una modifica alle conferme senza mai togliere un giorno già confermato. */
+export function mergeConfirmed(prev: boolean[], next: boolean[]): boolean[] {
+  return prev.map((flag, day) => flag || next[day] === true)
 }
 
 /** Giorni confermati da entrambi i GM: solo da lì gli orari in comune diventano visibili. */

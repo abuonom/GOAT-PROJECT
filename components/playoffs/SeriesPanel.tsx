@@ -6,13 +6,14 @@ import NotificationPreview from './NotificationPreview'
 import {
   availabilityKey,
   clearAvailability,
+  confirmDay,
   fillEvenings,
   formatWindow,
   lockConfirmedDays,
+  mergeConfirmed,
   normalizeAvailability,
   normalizeConfirmed,
   seriesReport,
-  setDayConfirmed,
   summarizeWindows,
   toggleHour,
 } from '@/lib/playoffs/availability'
@@ -41,8 +42,8 @@ function saveAvailability(seriesId: string, side: Side, days: number, change: (c
 function saveConfirmed(seriesId: string, side: Side, days: number, change: (current: boolean[]) => boolean[]) {
   updatePlayoffState(s => {
     const key = availabilityKey(seriesId, side)
-    const next = change(normalizeConfirmed(s.confirmed[key], days))
-    return { ...s, confirmed: { ...s.confirmed, [key]: next } }
+    const current = normalizeConfirmed(s.confirmed[key], days)
+    return { ...s, confirmed: { ...s.confirmed, [key]: mergeConfirmed(current, change(current)) } }
   })
 }
 
@@ -102,9 +103,8 @@ export default function SeriesPanel({ state, round, series, side, onSideChange }
         onToggle={(day, hour) => update(a => toggleHour(a, day, hour))}
         onFillEvenings={day => update(a => fillEvenings(a, day))}
         onClear={() => update(clearAvailability)}
-        onConfirmDay={day => setConfirmed(c => setDayConfirmed(c, day, true))}
+        onConfirmDay={day => setConfirmed(c => confirmDay(c, day))}
         onConfirmAll={() => setConfirmed(c => c.map(() => true))}
-        onUnlockDay={day => setConfirmed(c => setDayConfirmed(c, day, false))}
       />
 
       <div className="rounded-xl px-4 py-3 space-y-1.5" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>

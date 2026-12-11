@@ -4,18 +4,19 @@ import {
   availabilityKey,
   clearAvailability,
   commonWindows,
+  confirmDay,
   dayLabel,
   emptyAvailability,
   fillEvenings,
   formatWindow,
   isRoundOver,
   lockConfirmedDays,
+  mergeConfirmed,
   normalizeAvailability,
   normalizeConfirmed,
   omitSeriesKeys,
   roundReport,
   seriesReport,
-  setDayConfirmed,
   toggleHour,
   weightedScore,
 } from './availability'
@@ -206,12 +207,17 @@ describe('conferma giornaliera (nessuno vede gli orari dell\'altro prima)', () =
     expect(result[1][20]).toBe(true)
   })
 
-  it('normalizeConfirmed e setDayConfirmed non modificano l\'originale', () => {
+  it('normalizeConfirmed e confirmDay non modificano l\'originale', () => {
     const flags = normalizeConfirmed(undefined, 3)
     expect(flags).toEqual([false, false, false])
-    const next = setDayConfirmed(flags, 1, true)
+    const next = confirmDay(flags, 1)
     expect(flags[1]).toBe(false)
     expect(next).toEqual([false, true, false])
+  })
+
+  it('una conferma non si può togliere: mergeConfirmed non disattiva mai un giorno', () => {
+    expect(mergeConfirmed([true, false, true], [false, false, false])).toEqual([true, false, true])
+    expect(mergeConfirmed([true, false, true], [false, true, false])).toEqual([true, true, true])
   })
 
   it('omitSeriesKeys toglie le voci della serie indicata', () => {

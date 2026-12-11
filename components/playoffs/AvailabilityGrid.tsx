@@ -14,8 +14,6 @@ interface Props {
   onClear: () => void
   onConfirmDay: (day: number) => void
   onConfirmAll: () => void
-  /** Solo mock/admin: sblocca un giorno per poter riprovare il flusso. */
-  onUnlockDay: (day: number) => void
 }
 
 const hourLabel = (hour: number) => String(hour).padStart(2, '0')
@@ -40,7 +38,7 @@ function cellStyle(free: boolean, weight: number, locked: boolean): React.CSSPro
 }
 
 export default function AvailabilityGrid({
-  availability, startDate, confirmed, onToggle, onFillEvenings, onClear, onConfirmDay, onConfirmAll, onUnlockDay,
+  availability, startDate, confirmed, onToggle, onFillEvenings, onClear, onConfirmDay, onConfirmAll,
 }: Props) {
   const days = availability.length
   const allConfirmed = confirmed.every(Boolean)
@@ -89,11 +87,8 @@ export default function AvailabilityGrid({
           <div className="text-[9px] font-bold text-right pr-1 self-center" style={{ color: 'var(--text-dim)' }}>OK</div>
           {availability.map((_, day) => (
             confirmed[day] ? (
-              <div key={day} className="text-center leading-tight">
-                <div className="text-[10px] font-bold" style={{ color: '#4ade80' }}>🔒 Confermato</div>
-                <button onClick={() => onUnlockDay(day)} className="text-[9px] underline" style={{ color: 'var(--text-dim)' }}>
-                  sblocca (mock)
-                </button>
+              <div key={day} className="text-center text-[10px] font-bold py-1" style={{ color: '#4ade80' }}>
+                🔒 Confermato
               </div>
             ) : (
               <button key={day} onClick={() => confirmDay(day)}
