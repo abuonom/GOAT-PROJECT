@@ -169,6 +169,17 @@ export default function DashboardClient({ profile, userEmail, isSuperAdmin, play
                 <span className="block text-xs mt-1" style={{ color: 'var(--text-sec)' }}>Gestione utenti, season e GM Shop</span>
               </span>
             </button>
+            <button onClick={() => router.push('/admin/playoffs')}
+              className="w-full rounded-xl p-5 text-left flex items-center gap-4"
+              style={{ background: 'var(--surface)', border: '1px solid var(--gold-dim)', cursor: 'pointer' }}>
+              <span className="text-3xl">🗓️</span>
+              <span>
+                <span className="block font-display font-black text-base tracking-wide" style={{ color: 'var(--text)' }}>
+                  PLAYOFF · DISPONIBILITÀ <span className="text-[10px] align-middle ml-1 px-1.5 py-0.5 rounded" style={{ background: 'rgba(251,146,60,0.12)', color: '#fb923c' }}>MOCK</span>
+                </span>
+                <span className="block text-xs mt-1" style={{ color: 'var(--text-sec)' }}>Bracket, orari liberi dei GM e resoconto di turno</span>
+              </span>
+            </button>
           </section>
         )}
 
