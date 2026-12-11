@@ -26,6 +26,8 @@ export interface PlayoffState {
   series: Series[]
   /** Chiave: availabilityKey(seriesId, side). */
   availability: Record<string, Availability>
+  /** Giorni confermati (e quindi bloccati) da ciascun GM: confirmed[availabilityKey][giorno]. */
+  confirmed: Record<string, boolean[]>
 }
 
 export interface CommonWindow {
@@ -48,4 +50,12 @@ export interface SeriesReport {
   /** True se il GM non ha segnato nessuna ora. */
   noInputA: boolean
   noInputB: boolean
+  /** Giorni in cui entrambi i GM hanno confermato: solo lì gli orari in comune sono visibili. */
+  revealedDays: boolean[]
+  /** Finestre in comune ristrette ai giorni rivelati (quelle che un GM può vedere). */
+  revealedWindows: CommonWindow[]
+  /** Giorni del turno non ancora confermati da entrambi. */
+  pendingDays: number
+  confirmedDaysA: number
+  confirmedDaysB: number
 }

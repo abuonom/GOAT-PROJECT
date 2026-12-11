@@ -79,24 +79,77 @@ export function commonWindows(a: Availability, b: Availability, days: number): C
   return windows
 }
 
-export function seriesReport(series: Series, round: Round, availA?: Availability, availB?: Availability): SeriesReport {
+export function normalizeConfirmed(flags: boolean[] | undefined, days: number): boolean[] {
+  return Array.from({ length: days }, (_, day) => flags?.[day] === true)
+}
+
+export function setDayConfirmed(flags: boolean[], day: number, value: boolean): boolean[] {
+  return flags.map((flag, d) => (d === day ? value : flag))
+}
+
+/** Giorni confermati da entrambi i GM: solo da lì gli orari in comune diventano visibili. */
+export function revealedDays(confirmedA: boolean[], confirmedB: boolean[]): boolean[] {
+  return confirmedA.map((confirmed, day) => confirmed && confirmedB[day] === true)
+}
+
+/**
+ * Un giorno confermato non si modifica più: ripristina in `next` i giorni confermati di `prev`.
+ * Vale anche per le azioni di gruppo ("tutte le sere", "cancella tutto").
+ */
+export function lockConfirmedDays(prev: Availability, next: Availability, confirmed: boolean[]): Availability {
+  return next.map((hours, day) => (confirmed[day] ? prev[day] : hours))
+}
+
+export function windowsOnDays(windows: CommonWindow[], days: boolean[]): CommonWindow[] {
+  return windows.filter(w => days[w.day] === true)
+}
+
+export function summarizeWindows(windows: CommonWindow[]): { hours: number; score: number } {
+  return {
+    hours: windows.reduce((sum, w) => sum + (w.endHour - w.startHour), 0),
+    score: windows.reduce((sum, w) => sum + w.weight, 0),
+  }
+}
+
+/** Toglie da un record indicizzato per availabilityKey le voci delle serie indicate. */
+export function omitSeriesKeys<T>(record: Record<string, T>, seriesIds: ReadonlySet<string>): Record<string, T> {
+  return Object.fromEntries(Object.entries(record).filter(([key]) => !seriesIds.has(key.split(':')[0])))
+}
+
+export function seriesReport(
+  series: Series,
+  round: Round,
+  availA?: Availability,
+  availB?: Availability,
+  confirmedA?: boolean[],
+  confirmedB?: boolean[],
+): SeriesReport {
   const days = round.durationDays
   const a = normalizeAvailability(availA, days)
   const b = normalizeAvailability(availB, days)
   const windows = commonWindows(a, b, days)
   const scoreA = weightedScore(a)
   const scoreB = weightedScore(b)
+  const flagsA = normalizeConfirmed(confirmedA, days)
+  const flagsB = normalizeConfirmed(confirmedB, days)
+  const revealed = revealedDays(flagsA, flagsB)
+  const { hours, score } = summarizeWindows(windows)
 
   return {
     seriesId: series.id,
     scoreA,
     scoreB,
     windows,
-    commonHours: windows.reduce((sum, w) => sum + (w.endHour - w.startHour), 0),
-    commonScore: windows.reduce((sum, w) => sum + w.weight, 0),
+    commonHours: hours,
+    commonScore: score,
     mostAvailable: scoreA === scoreB ? 'tie' : scoreA > scoreB ? 'A' : 'B',
     noInputA: !hasAnyHour(a),
     noInputB: !hasAnyHour(b),
+    revealedDays: revealed,
+    revealedWindows: windowsOnDays(windows, revealed),
+    pendingDays: revealed.filter(r => !r).length,
+    confirmedDaysA: flagsA.filter(Boolean).length,
+    confirmedDaysB: flagsB.filter(Boolean).length,
   }
 }
 
@@ -122,6 +175,8 @@ export function roundReport(state: PlayoffState, roundId: string): RoundSeriesRe
         round,
         state.availability[availabilityKey(series.id, 'A')],
         state.availability[availabilityKey(series.id, 'B')],
+        state.confirmed[availabilityKey(series.id, 'A')],
+        state.confirmed[availabilityKey(series.id, 'B')],
       ),
     }))
     .sort((x, y) => x.report.commonScore - y.report.commonScore)

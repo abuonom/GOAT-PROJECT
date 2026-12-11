@@ -1,7 +1,7 @@
 'use client'
 
 import TeamLogo from '@/components/TeamLogo'
-import { addDays } from '@/lib/playoffs/availability'
+import { addDays, omitSeriesKeys } from '@/lib/playoffs/availability'
 import NumberField from './NumberField'
 import { MAX_BEST_OF, MAX_ROUND_DAYS, MIN_BEST_OF, MIN_ROUND_DAYS } from '@/lib/playoffs/config'
 import { updatePlayoffState } from '@/lib/playoffs/store'
@@ -40,13 +40,11 @@ function addRound() {
 function removeRound(id: string) {
   updatePlayoffState(s => {
     const removedSeries = new Set(s.series.filter(x => x.roundId === id).map(x => x.id))
-    const availability = Object.fromEntries(
-      Object.entries(s.availability).filter(([key]) => !removedSeries.has(key.split(':')[0])),
-    )
     return {
       rounds: s.rounds.filter(r => r.id !== id),
       series: s.series.filter(x => x.roundId !== id),
-      availability,
+      availability: omitSeriesKeys(s.availability, removedSeries),
+      confirmed: omitSeriesKeys(s.confirmed, removedSeries),
     }
   })
 }
@@ -64,7 +62,8 @@ function removeSeries(id: string) {
   updatePlayoffState(s => ({
     ...s,
     series: s.series.filter(x => x.id !== id),
-    availability: Object.fromEntries(Object.entries(s.availability).filter(([key]) => key.split(':')[0] !== id)),
+    availability: omitSeriesKeys(s.availability, new Set([id])),
+    confirmed: omitSeriesKeys(s.confirmed, new Set([id])),
   }))
 }
 

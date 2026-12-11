@@ -9,9 +9,13 @@ import {
   fillEvenings,
   formatWindow,
   isRoundOver,
+  lockConfirmedDays,
   normalizeAvailability,
+  normalizeConfirmed,
+  omitSeriesKeys,
   roundReport,
   seriesReport,
+  setDayConfirmed,
   toggleHour,
   weightedScore,
 } from './availability'
@@ -136,6 +140,7 @@ describe('roundReport', () => {
       [availabilityKey('s1', 'B')]: withHours(2, { 0: [20, 21] }),
       [availabilityKey('s2', 'A')]: withHours(2, { 0: [20] }),
     },
+    confirmed: {},
   }
 
   it('esclude le serie già giocate e quelle di altri turni', () => {
@@ -152,6 +157,66 @@ describe('roundReport', () => {
 
   it('restituisce una lista vuota per un turno inesistente', () => {
     expect(roundReport(state, 'nope')).toEqual([])
+  })
+})
+
+describe('conferma giornaliera (nessuno vede gli orari dell\'altro prima)', () => {
+  // Entrambi liberi la sera di entrambi i giorni
+  const both = withHours(2, { 0: [20, 21], 1: [20, 21] })
+
+  it('non rivela nessuno slot finché nessuno ha confermato', () => {
+    const report = seriesReport(SERIES, ROUND, both, both)
+    expect(report.windows).toHaveLength(2)
+    expect(report.revealedWindows).toEqual([])
+    expect(report.pendingDays).toBe(2)
+  })
+
+  it('non rivela nulla se ha confermato uno solo dei due GM', () => {
+    const report = seriesReport(SERIES, ROUND, both, both, [true, true], undefined)
+    expect(report.revealedWindows).toEqual([])
+    expect(report.confirmedDaysA).toBe(2)
+    expect(report.confirmedDaysB).toBe(0)
+  })
+
+  it('rivela solo i giorni confermati da entrambi', () => {
+    const report = seriesReport(SERIES, ROUND, both, both, [true, true], [true, false])
+    expect(report.revealedDays).toEqual([true, false])
+    expect(report.revealedWindows).toEqual([{ day: 0, startHour: 20, endHour: 22, weight: 6 }])
+    expect(report.pendingDays).toBe(1)
+  })
+
+  it('rivela tutto quando entrambi hanno confermato tutti i giorni', () => {
+    const report = seriesReport(SERIES, ROUND, both, both, [true, true], [true, true])
+    expect(report.revealedWindows).toHaveLength(2)
+    expect(report.pendingDays).toBe(0)
+  })
+
+  it('lockConfirmedDays ripristina i giorni confermati e lascia liberi gli altri', () => {
+    const prev = withHours(2, { 0: [20], 1: [20] })
+    const edited = clearAvailability(prev)
+    const result = lockConfirmedDays(prev, edited, [true, false])
+    expect(result[0][20]).toBe(true)
+    expect(result[1][20]).toBe(false)
+  })
+
+  it('un giorno confermato non cambia nemmeno con "tutte le sere"', () => {
+    const prev = emptyAvailability(2)
+    const result = lockConfirmedDays(prev, fillEvenings(prev, null), [true, false])
+    expect(result[0].some(Boolean)).toBe(false)
+    expect(result[1][20]).toBe(true)
+  })
+
+  it('normalizeConfirmed e setDayConfirmed non modificano l\'originale', () => {
+    const flags = normalizeConfirmed(undefined, 3)
+    expect(flags).toEqual([false, false, false])
+    const next = setDayConfirmed(flags, 1, true)
+    expect(flags[1]).toBe(false)
+    expect(next).toEqual([false, true, false])
+  })
+
+  it('omitSeriesKeys toglie le voci della serie indicata', () => {
+    const record = { [availabilityKey('s1', 'A')]: 1, [availabilityKey('s1', 'B')]: 2, [availabilityKey('s2', 'A')]: 3 }
+    expect(omitSeriesKeys(record, new Set(['s1']))).toEqual({ [availabilityKey('s2', 'A')]: 3 })
   })
 })
 

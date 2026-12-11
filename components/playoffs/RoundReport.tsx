@@ -3,7 +3,7 @@
 import TeamLogo from '@/components/TeamLogo'
 import { formatWindow, roundReport } from '@/lib/playoffs/availability'
 import { updatePlayoffState } from '@/lib/playoffs/store'
-import type { PlayoffState, Round, Side } from '@/lib/playoffs/types'
+import type { PlayoffState, Round, SeriesReport, Side } from '@/lib/playoffs/types'
 
 interface Props {
   state: PlayoffState
@@ -14,6 +14,10 @@ interface Props {
 
 function markPlayed(seriesId: string) {
   updatePlayoffState(s => ({ ...s, series: s.series.map(x => (x.id === seriesId ? { ...x, played: true } : x)) }))
+}
+
+function shownWindows(over: boolean, report: SeriesReport) {
+  return over ? report.windows : report.revealedWindows
 }
 
 function verdict(mostAvailable: Side | 'tie', nameA: string, nameB: string, noInputA: boolean, noInputB: boolean): string {
@@ -53,7 +57,7 @@ export default function RoundReport({ state, round, over }: Props) {
       ) : (
         rows.map(({ series, report }) => (
           <div key={series.id} className="rounded-xl px-4 py-3 space-y-3"
-            style={{ background: 'var(--surface)', border: `1px solid ${report.windows.length === 0 ? 'rgba(251,146,60,0.35)' : 'var(--border)'}` }}>
+            style={{ background: 'var(--surface)', border: `1px solid ${shownWindows(over, report).length === 0 ? 'rgba(251,146,60,0.35)' : 'var(--border)'}` }}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <TeamLogo team={series.franchiseA} size={26} />
@@ -70,19 +74,27 @@ export default function RoundReport({ state, round, over }: Props) {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-center">
-              <ScoreBox label={series.franchiseA} score={report.scoreA} highlight={report.mostAvailable === 'A'} />
-              <ScoreBox label={series.franchiseB} score={report.scoreB} highlight={report.mostAvailable === 'B'} />
-            </div>
+            {over ? (
+              <>
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <ScoreBox label={series.franchiseA} score={report.scoreA} highlight={report.mostAvailable === 'A'} />
+                  <ScoreBox label={series.franchiseB} score={report.scoreB} highlight={report.mostAvailable === 'B'} />
+                </div>
+                <p className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>
+                  {verdict(report.mostAvailable, series.franchiseA, series.franchiseB, report.noInputA, report.noInputB)}
+                </p>
+              </>
+            ) : (
+              <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+                I punteggi di disponibilità si vedono a turno concluso. Giorni confermati: {series.franchiseA} {report.confirmedDaysA}, {series.franchiseB} {report.confirmedDaysB}.
+              </p>
+            )}
 
-            <p className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>
-              {verdict(report.mostAvailable, series.franchiseA, series.franchiseB, report.noInputA, report.noInputB)}
-            </p>
-
-            <p className="text-xs" style={{ color: report.windows.length === 0 ? '#fb923c' : 'var(--text-sec)' }}>
-              {report.windows.length === 0
+            {/* A turno concluso il resoconto mostra tutto; prima, solo i giorni confermati da entrambi. */}
+            <p className="text-xs" style={{ color: shownWindows(over, report).length === 0 ? '#fb923c' : 'var(--text-sec)' }}>
+              {shownWindows(over, report).length === 0
                 ? 'Nessuna ora in comune.'
-                : `In comune: ${report.windows.map(w => formatWindow(round.startDate, w)).join(' · ')}`}
+                : `In comune: ${shownWindows(over, report).map(w => formatWindow(round.startDate, w)).join(' · ')}`}
             </p>
           </div>
         ))

@@ -14,29 +14,36 @@ const MAX_LISTED_WINDOWS = 6
 
 function messageFor(side: Side, series: Series, round: Round, report: SeriesReport): { text: string; lines: string[]; tone: 'good' | 'warn' | 'wait' } {
   const opponent = side === 'A' ? series.franchiseB : series.franchiseA
-  const opponentHasNoInput = side === 'A' ? report.noInputB : report.noInputA
-  const meHasNoInput = side === 'A' ? report.noInputA : report.noInputB
+  const myConfirmed = side === 'A' ? report.confirmedDaysA : report.confirmedDaysB
+  const opponentConfirmed = side === 'A' ? report.confirmedDaysB : report.confirmedDaysA
+  const bothDays = report.revealedDays.filter(Boolean).length
 
-  if (meHasNoInput) {
-    return { text: 'Non hai ancora inserito la tua disponibilità per questo turno.', lines: [], tone: 'wait' }
+  // Il GM non vede nulla dell'altro finché non ha confermato i propri giorni.
+  if (myConfirmed === 0) {
+    return { text: 'Conferma gli orari di almeno un giorno: vedrai gli orari in comune appena li conferma anche l\'altro GM.', lines: [], tone: 'wait' }
   }
-  if (opponentHasNoInput) {
-    return { text: `${opponent} non ha ancora inserito la disponibilità.`, lines: [], tone: 'wait' }
-  }
-  if (report.windows.length === 0) {
+  if (bothDays === 0) {
     return {
-      text: `Nessuna ora in comune con ${opponent}. Provate ad ampliare la disponibilità, soprattutto la sera.`,
+      text: `Hai confermato ${myConfirmed} ${myConfirmed === 1 ? 'giorno' : 'giorni'}. Aspetti che ${opponent} confermi i suoi.`,
+      lines: [],
+      tone: 'wait',
+    }
+  }
+  if (report.revealedWindows.length === 0) {
+    return {
+      text: `Nessuna ora in comune con ${opponent} nei giorni confermati da entrambi (${bothDays}).`,
       lines: [],
       tone: 'warn',
     }
   }
 
-  const sorted = [...report.windows].sort((x, y) => y.weight - x.weight || x.day - y.day || x.startHour - y.startHour)
+  const sorted = [...report.revealedWindows].sort((x, y) => y.weight - x.weight || x.day - y.day || x.startHour - y.startHour)
   const lines = sorted.slice(0, MAX_LISTED_WINDOWS).map(w => formatWindow(round.startDate, w))
   const extra = sorted.length - lines.length
+  const pendingNote = report.pendingDays > 0 ? ` Altri ${report.pendingDays} giorni sono ancora in attesa di conferma (${opponent}: ${opponentConfirmed} confermati).` : ''
 
   return {
-    text: `Tu e ${opponent} avete ${report.windows.length} ${report.windows.length === 1 ? 'finestra' : 'finestre'} in comune (migliori per prime):`,
+    text: `Tu e ${opponent} avete ${report.revealedWindows.length} ${report.revealedWindows.length === 1 ? 'finestra' : 'finestre'} in comune (migliori per prime).${pendingNote}`,
     lines: extra > 0 ? [...lines, `…e altre ${extra}`] : lines,
     tone: 'good',
   }

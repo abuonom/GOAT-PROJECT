@@ -12,9 +12,12 @@ const INITIAL_STATE: PlayoffState = createMockState()
 const listeners = new Set<() => void>()
 let cached: PlayoffState | null = null
 
-function isPlayoffState(value: unknown): value is PlayoffState {
+// Gli stati salvati prima delle conferme non hanno `confirmed`: si accettano e si completano in lettura.
+type StoredState = Omit<PlayoffState, 'confirmed'> & { confirmed?: PlayoffState['confirmed'] }
+
+function isStoredState(value: unknown): value is StoredState {
   if (typeof value !== 'object' || value === null) return false
-  const v = value as Partial<PlayoffState>
+  const v = value as Partial<StoredState>
   return Array.isArray(v.rounds) && Array.isArray(v.series) && typeof v.availability === 'object' && v.availability !== null
 }
 
@@ -23,7 +26,7 @@ function readFromStorage(): PlayoffState {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return INITIAL_STATE
     const parsed: unknown = JSON.parse(raw)
-    return isPlayoffState(parsed) ? parsed : INITIAL_STATE
+    return isStoredState(parsed) ? { ...parsed, confirmed: parsed.confirmed ?? {} } : INITIAL_STATE
   } catch {
     // localStorage bloccato o JSON rovinato: si riparte dal mock.
     return INITIAL_STATE

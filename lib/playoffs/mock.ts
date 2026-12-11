@@ -36,5 +36,12 @@ export function createMockState(): PlayoffState {
       // Denver libero, Phoenix non ha inserito niente -> nessuno slot, Phoenix "senza disponibilità"
       [availabilityKey('series-2', 'A')]: fillEvenings(empty, null),
     },
+    confirmed: {
+      // Boston ha confermato tutti i giorni, Miami solo i primi due: si vedono gli slot dei giorni 1-2
+      [availabilityKey('series-1', 'A')]: [true, true, true, true],
+      [availabilityKey('series-1', 'B')]: [true, true, false, false],
+      // Denver ha confermato il primo giorno, Phoenix nulla: niente da vedere
+      [availabilityKey('series-2', 'A')]: [true, false, false, false],
+    },
   }
 }
