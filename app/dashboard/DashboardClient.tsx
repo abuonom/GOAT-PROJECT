@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { Profile, Franchise } from '@/types/league'
 import FeatureToggle from '@/components/FeatureToggle'
 import GamesProgress from '@/components/GamesProgress'
+import InstallGuide from '@/components/InstallGuide'
 
 interface Props {
   profile: Profile | null
@@ -230,6 +231,9 @@ export default function DashboardClient({ profile, userEmail, isSuperAdmin, play
             ))}
           </div>
         </section>
+
+        {/* Guida installazione come app (nascosta se già installata) */}
+        <InstallGuide />
 
         {/* Superadmin: gruppo separato */}
         {isSuperAdmin && (
