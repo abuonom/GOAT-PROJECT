@@ -1,0 +1,2466 @@
+{
+ "source": "https://www.nba2klab.com/badge-requirements + /badge-max-level-by-height",
+ "gameVersion": "NBA 2K27",
+ "fetched": "2026-12-12",
+ "notes": [
+  "Fonte di terzi, non ufficiale: da verificare in gioco.",
+  "2K27 ha 4 livelli (Bronze, Silver, Gold, Hall of Fame): nessun Legend.",
+  "Logic AND = servono tutti gli attributi; OR = ne basta uno.",
+  "Il tetto per altezza considera tutte le build consentite dal gioco; solo altezza, nessun limite di apertura o peso.",
+  "Unpluckable via Post Control non ha il livello HoF (null)."
+ ],
+ "heights": [
+  "5'9",
+  "5'10",
+  "5'11",
+  "6'0",
+  "6'1",
+  "6'2",
+  "6'3",
+  "6'4",
+  "6'5",
+  "6'6",
+  "6'7",
+  "6'8",
+  "6'9",
+  "6'10",
+  "6'11",
+  "7'0",
+  "7'1",
+  "7'2",
+  "7'3",
+  "7'4"
+ ],
+ "badges": [
+  {
+   "name": "Ankle Braces",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      60,
+      86,
+      93,
+      95
+     ]
+    },
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      65,
+      82,
+      89,
+      92
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'9",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Silver",
+    "6'10": "unavailable",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Challenger",
+   "category": "Defense",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      71,
+      82,
+      92,
+      98
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'11",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Gold",
+    "6'10": "Silver",
+    "6'11": "Bronze",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Glove",
+   "category": "Defense",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Steal",
+     "key": "steal",
+     "bronze_silver_gold_hof": [
+      70,
+      83,
+      93,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'0",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Gold",
+    "6'9": "Silver",
+    "6'10": "Silver",
+    "6'11": "Bronze",
+    "7'0": "Bronze",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "High-Flying Denier",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Block",
+     "key": "block",
+     "bronze_silver_gold_hof": [
+      68,
+      78,
+      88,
+      92
+     ]
+    },
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      60,
+      74,
+      80,
+      83
+     ]
+    }
+   ],
+   "heightRange": "6'3 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "Bronze",
+    "6'4": "Bronze",
+    "6'5": "Bronze",
+    "6'6": "Silver",
+    "6'7": "Silver",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Bronze"
+   }
+  },
+  {
+   "name": "Immovable Enforcer",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      62,
+      72,
+      84,
+      91
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      71,
+      82,
+      85,
+      92
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Silver",
+    "6'0": "Gold",
+    "6'1": "Gold",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Silver",
+    "6'11": "Silver",
+    "7'0": "Bronze",
+    "7'1": "Bronze",
+    "7'2": "Bronze",
+    "7'3": "Bronze",
+    "7'4": "Bronze"
+   }
+  },
+  {
+   "name": "Interceptor",
+   "category": "Defense",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Steal",
+     "key": "steal",
+     "bronze_silver_gold_hof": [
+      60,
+      77,
+      90,
+      97
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Gold",
+    "6'10": "Silver",
+    "6'11": "Bronze",
+    "7'0": "Bronze",
+    "7'1": "Bronze",
+    "7'2": "Bronze",
+    "7'3": "Bronze",
+    "7'4": "locked"
+   }
+  },
+  {
+   "name": "Off-Ball Pest",
+   "category": "Defense",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Interior Defense",
+     "key": "interiorDefense",
+     "bronze_silver_gold_hof": [
+      60,
+      76,
+      85,
+      93
+     ]
+    },
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      55,
+      68,
+      80,
+      89
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Paint Patroller",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Interior Defense",
+     "key": "interiorDefense",
+     "bronze_silver_gold_hof": [
+      60,
+      71,
+      77,
+      84
+     ]
+    },
+    {
+     "attribute": "Block",
+     "key": "block",
+     "bronze_silver_gold_hof": [
+      70,
+      84,
+      93,
+      99
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Bronze",
+    "6'6": "Bronze",
+    "6'7": "Silver",
+    "6'8": "Gold",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Pick Dodger",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      73,
+      83,
+      90,
+      97
+     ]
+    },
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      71,
+      81,
+      88,
+      91
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'10",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Gold",
+    "6'9": "Silver",
+    "6'10": "Bronze",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Post Lockdown",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Interior Defense",
+     "key": "interiorDefense",
+     "bronze_silver_gold_hof": [
+      65,
+      82,
+      88,
+      93
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      65,
+      74,
+      80,
+      88
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Silver",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Seatbelt",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Perimeter Defense",
+     "key": "perimeterDefense",
+     "bronze_silver_gold_hof": [
+      75,
+      85,
+      91,
+      99
+     ]
+    },
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      70,
+      77,
+      80,
+      86
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'9",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "unavailable",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Wall Up",
+   "category": "Defense",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Interior Defense",
+     "key": "interiorDefense",
+     "bronze_silver_gold_hof": [
+      80,
+      85,
+      95,
+      99
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      75,
+      80,
+      90,
+      92
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Silver",
+    "6'6": "Silver",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Aerial Wizard",
+   "category": "Inside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Driving Dunk",
+     "key": "drivingDunk",
+     "bronze_silver_gold_hof": [
+      60,
+      70,
+      80,
+      94
+     ]
+    },
+    {
+     "attribute": "Standing Dunk",
+     "key": "standingDunk",
+     "bronze_silver_gold_hof": [
+      60,
+      70,
+      80,
+      93
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Silver",
+    "5'10": "Gold",
+    "5'11": "Gold",
+    "6'0": "Gold",
+    "6'1": "Gold",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Float Game",
+   "category": "Inside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Close Shot",
+     "key": "closeShot",
+     "bronze_silver_gold_hof": [
+      65,
+      80,
+      90,
+      96
+     ]
+    },
+    {
+     "attribute": "Driving Layup",
+     "key": "drivingLayup",
+     "bronze_silver_gold_hof": [
+      65,
+      85,
+      93,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Ghost Stepper",
+   "category": "Inside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Close Shot",
+     "key": "closeShot",
+     "bronze_silver_gold_hof": [
+      55,
+      77,
+      86,
+      94
+     ]
+    },
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      55,
+      77,
+      86,
+      94
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Hook Specialist",
+   "category": "Inside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Close Shot",
+     "key": "closeShot",
+     "bronze_silver_gold_hof": [
+      60,
+      75,
+      87,
+      94
+     ]
+    },
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      55,
+      65,
+      80,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Silver",
+    "6'0": "Silver",
+    "6'1": "Silver",
+    "6'2": "Silver",
+    "6'3": "Gold",
+    "6'4": "Gold",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Layup Mixmaster",
+   "category": "Inside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Driving Layup",
+     "key": "drivingLayup",
+     "bronze_silver_gold_hof": [
+      70,
+      83,
+      90,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'0",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Paint Prodigy",
+   "category": "Inside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Close Shot",
+     "key": "closeShot",
+     "bronze_silver_gold_hof": [
+      60,
+      85,
+      90,
+      96
+     ]
+    }
+   ],
+   "heightRange": "6'3 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Physical Finisher",
+   "category": "Inside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Driving Layup",
+     "key": "drivingLayup",
+     "bronze_silver_gold_hof": [
+      60,
+      80,
+      90,
+      96
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      60,
+      70,
+      80,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Silver",
+    "5'10": "Silver",
+    "5'11": "Gold",
+    "6'0": "Gold",
+    "6'1": "Gold",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Gold",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Post Powerhouse",
+   "category": "Inside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      60,
+      75,
+      85,
+      95
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      65,
+      79,
+      86,
+      95
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Gold",
+    "6'6": "Gold",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Post Spin Catalyst",
+   "category": "Inside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      65,
+      83,
+      91,
+      99
+     ]
+    }
+   ],
+   "heightRange": "6'1 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "Bronze",
+    "6'2": "Bronze",
+    "6'3": "Bronze",
+    "6'4": "Silver",
+    "6'5": "Gold",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Posterizer",
+   "category": "Inside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Driving Dunk",
+     "key": "drivingDunk",
+     "bronze_silver_gold_hof": [
+      73,
+      87,
+      93,
+      99
+     ]
+    },
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      65,
+      75,
+      80,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Silver",
+    "6'0": "Silver",
+    "6'1": "Gold",
+    "6'2": "Gold",
+    "6'3": "Gold",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Silver",
+    "7'1": "Silver",
+    "7'2": "Bronze",
+    "7'3": "Bronze",
+    "7'4": "Bronze"
+   }
+  },
+  {
+   "name": "Rise Up",
+   "category": "Inside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Standing Dunk",
+     "key": "standingDunk",
+     "bronze_silver_gold_hof": [
+      60,
+      81,
+      90,
+      99
+     ]
+    },
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      55,
+      62,
+      66,
+      70
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Bronze",
+    "6'6": "Gold",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Arc Cadence",
+   "category": "Outside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      70,
+      86,
+      91,
+      98
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'11",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Deadeye",
+   "category": "Outside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      65,
+      85,
+      92,
+      99
+     ]
+    },
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      65,
+      85,
+      92,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Limitless Range",
+   "category": "Outside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      83,
+      89,
+      93,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Gold",
+    "6'7": "Silver",
+    "6'8": "Silver",
+    "6'9": "Silver",
+    "6'10": "Silver",
+    "6'11": "Silver",
+    "7'0": "Silver",
+    "7'1": "Silver",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Mini Marksman",
+   "category": "Outside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      60,
+      79,
+      94,
+      99
+     ]
+    },
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      60,
+      79,
+      94,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "unavailable",
+    "6'6": "unavailable",
+    "6'7": "unavailable",
+    "6'8": "unavailable",
+    "6'9": "unavailable",
+    "6'10": "unavailable",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Post Fade Phenom",
+   "category": "Outside Scoring",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      60,
+      71,
+      84,
+      91
+     ]
+    },
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      55,
+      74,
+      84,
+      93
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Bronze",
+    "6'0": "Bronze",
+    "6'1": "Bronze",
+    "6'2": "Silver",
+    "6'3": "Silver",
+    "6'4": "Gold",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Gold",
+    "7'4": "Gold"
+   }
+  },
+  {
+   "name": "Quick Trigger",
+   "category": "Outside Scoring",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      80,
+      88,
+      95,
+      99
+     ]
+    },
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      80,
+      88,
+      95,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Silver",
+    "6'10": "Silver",
+    "6'11": "Silver",
+    "7'0": "Silver",
+    "7'1": "Silver",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Set and Fire",
+   "category": "Outside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Three-Point Shot",
+     "key": "threePointShot",
+     "bronze_silver_gold_hof": [
+      60,
+      78,
+      89,
+      97
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Gold",
+    "7'3": "Gold",
+    "7'4": "Gold"
+   }
+  },
+  {
+   "name": "Smooth Operator",
+   "category": "Outside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      70,
+      87,
+      93,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Static Middy",
+   "category": "Outside Scoring",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Mid-Range Shot",
+     "key": "midRangeShot",
+     "bronze_silver_gold_hof": [
+      55,
+      75,
+      85,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Gold",
+    "7'3": "Gold",
+    "7'4": "Gold"
+   }
+  },
+  {
+   "name": "Brick Wall",
+   "category": "Physicals",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      75,
+      83,
+      95,
+      99
+     ]
+    }
+   ],
+   "heightRange": "6'5 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "unavailable",
+    "6'4": "unavailable",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Bruiser",
+   "category": "Physicals",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      71,
+      84,
+      93,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Bronze",
+    "6'0": "Silver",
+    "6'1": "Silver",
+    "6'2": "Gold",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Flash",
+   "category": "Physicals",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Speed",
+     "key": "speed",
+     "bronze_silver_gold_hof": [
+      70,
+      82,
+      87,
+      95
+     ]
+    },
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      60,
+      78,
+      81,
+      91
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Silver",
+    "6'10": "Silver",
+    "6'11": "Bronze",
+    "7'0": "Bronze",
+    "7'1": "Bronze",
+    "7'2": "locked",
+    "7'3": "locked",
+    "7'4": "locked"
+   }
+  },
+  {
+   "name": "Pogo Stick",
+   "category": "Physicals",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      63,
+      70,
+      80,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Silver",
+    "7'3": "Silver",
+    "7'4": "Silver"
+   }
+  },
+  {
+   "name": "Slippery Off-Ball",
+   "category": "Physicals",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Speed",
+     "key": "speed",
+     "bronze_silver_gold_hof": [
+      57,
+      73,
+      85,
+      94
+     ]
+    },
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      57,
+      65,
+      77,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'9",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "unavailable",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Work Horse",
+   "category": "Physicals",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Agility",
+     "key": "agility",
+     "bronze_silver_gold_hof": [
+      60,
+      75,
+      85,
+      95
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      60,
+      75,
+      85,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Ankle Assassin",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Ball Handle",
+     "key": "ballHandle",
+     "bronze_silver_gold_hof": [
+      75,
+      86,
+      93,
+      96
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'10",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Gold",
+    "6'6": "Gold",
+    "6'7": "Silver",
+    "6'8": "Silver",
+    "6'9": "Bronze",
+    "6'10": "Bronze",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Bail Out",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Pass Accuracy",
+     "key": "passAccuracy",
+     "bronze_silver_gold_hof": [
+      85,
+      93,
+      96,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Break Starter",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Pass Accuracy",
+     "key": "passAccuracy",
+     "bronze_silver_gold_hof": [
+      65,
+      77,
+      89,
+      97
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Dimer",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Pass Accuracy",
+     "key": "passAccuracy",
+     "bronze_silver_gold_hof": [
+      50,
+      70,
+      86,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Handles for Days",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Ball Handle",
+     "key": "ballHandle",
+     "bronze_silver_gold_hof": [
+      71,
+      81,
+      90,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'0",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Silver",
+    "6'9": "Bronze",
+    "6'10": "Bronze",
+    "6'11": "Bronze",
+    "7'0": "Bronze",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Lightning Launch",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Speed With Ball",
+     "key": "speedWithBall",
+     "bronze_silver_gold_hof": [
+      68,
+      75,
+      86,
+      91
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'11",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Gold",
+    "6'6": "Gold",
+    "6'7": "Silver",
+    "6'8": "Silver",
+    "6'9": "Silver",
+    "6'10": "Bronze",
+    "6'11": "Bronze",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Pace",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Speed With Ball",
+     "key": "speedWithBall",
+     "bronze_silver_gold_hof": [
+      70,
+      80,
+      88,
+      93
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'10",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Gold",
+    "6'5": "Gold",
+    "6'6": "Silver",
+    "6'7": "Silver",
+    "6'8": "Silver",
+    "6'9": "Bronze",
+    "6'10": "Bronze",
+    "6'11": "unavailable",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Strong Handle",
+   "category": "Playmaking",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Ball Handle",
+     "key": "ballHandle",
+     "bronze_silver_gold_hof": [
+      60,
+      67,
+      73,
+      78
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      75,
+      82,
+      89,
+      95
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 6'11",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Silver",
+    "6'0": "Silver",
+    "6'1": "Gold",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Gold",
+    "7'0": "unavailable",
+    "7'1": "unavailable",
+    "7'2": "unavailable",
+    "7'3": "unavailable",
+    "7'4": "unavailable"
+   }
+  },
+  {
+   "name": "Unpluckable",
+   "category": "Playmaking",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Post Control",
+     "key": "postControl",
+     "bronze_silver_gold_hof": [
+      65,
+      86,
+      96,
+      null
+     ]
+    },
+    {
+     "attribute": "Ball Handle",
+     "key": "ballHandle",
+     "bronze_silver_gold_hof": [
+      65,
+      80,
+      92,
+      97
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Gold",
+    "6'5": "Gold",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Gold",
+    "6'9": "Gold",
+    "6'10": "Gold",
+    "6'11": "Gold",
+    "7'0": "Gold",
+    "7'1": "Gold",
+    "7'2": "Gold",
+    "7'3": "Gold",
+    "7'4": "Gold"
+   }
+  },
+  {
+   "name": "Versatile Visionary",
+   "category": "Playmaking",
+   "logic": null,
+   "requirements": [
+    {
+     "attribute": "Pass Accuracy",
+     "key": "passAccuracy",
+     "bronze_silver_gold_hof": [
+      65,
+      80,
+      90,
+      99
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Hall of Fame",
+    "5'10": "Hall of Fame",
+    "5'11": "Hall of Fame",
+    "6'0": "Hall of Fame",
+    "6'1": "Hall of Fame",
+    "6'2": "Hall of Fame",
+    "6'3": "Hall of Fame",
+    "6'4": "Hall of Fame",
+    "6'5": "Hall of Fame",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Boxout Boss",
+   "category": "Rebounding",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Defensive Rebound",
+     "key": "defensiveRebound",
+     "bronze_silver_gold_hof": [
+      65,
+      75,
+      90,
+      98
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      60,
+      76,
+      88,
+      94
+     ]
+    }
+   ],
+   "heightRange": "6'3 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "Bronze",
+    "6'4": "Silver",
+    "6'5": "Silver",
+    "6'6": "Gold",
+    "6'7": "Gold",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Breaker",
+   "category": "Rebounding",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Offensive Rebound",
+     "key": "offensiveRebound",
+     "bronze_silver_gold_hof": [
+      65,
+      82,
+      92,
+      98
+     ]
+    },
+    {
+     "attribute": "Strength",
+     "key": "strength",
+     "bronze_silver_gold_hof": [
+      70,
+      79,
+      90,
+      96
+     ]
+    }
+   ],
+   "heightRange": "6'3 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "unavailable",
+    "5'10": "unavailable",
+    "5'11": "unavailable",
+    "6'0": "unavailable",
+    "6'1": "unavailable",
+    "6'2": "unavailable",
+    "6'3": "Bronze",
+    "6'4": "Bronze",
+    "6'5": "Silver",
+    "6'6": "Silver",
+    "6'7": "Silver",
+    "6'8": "Gold",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Crasher",
+   "category": "Rebounding",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Offensive Rebound",
+     "key": "offensiveRebound",
+     "bronze_silver_gold_hof": [
+      60,
+      80,
+      93,
+      99
+     ]
+    },
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      60,
+      65,
+      67,
+      70
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "locked",
+    "5'10": "locked",
+    "5'11": "locked",
+    "6'0": "Bronze",
+    "6'1": "Bronze",
+    "6'2": "Bronze",
+    "6'3": "Bronze",
+    "6'4": "Bronze",
+    "6'5": "Silver",
+    "6'6": "Silver",
+    "6'7": "Silver",
+    "6'8": "Silver",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Possession Closer",
+   "category": "Rebounding",
+   "logic": "AND",
+   "requirements": [
+    {
+     "attribute": "Defensive Rebound",
+     "key": "defensiveRebound",
+     "bronze_silver_gold_hof": [
+      67,
+      87,
+      95,
+      99
+     ]
+    },
+    {
+     "attribute": "Vertical",
+     "key": "vertical",
+     "bronze_silver_gold_hof": [
+      60,
+      65,
+      67,
+      70
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "locked",
+    "5'10": "Bronze",
+    "5'11": "Bronze",
+    "6'0": "Bronze",
+    "6'1": "Bronze",
+    "6'2": "Bronze",
+    "6'3": "Bronze",
+    "6'4": "Bronze",
+    "6'5": "Bronze",
+    "6'6": "Silver",
+    "6'7": "Gold",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  },
+  {
+   "name": "Sync Snatcher",
+   "category": "Rebounding",
+   "logic": "OR",
+   "requirements": [
+    {
+     "attribute": "Offensive Rebound",
+     "key": "offensiveRebound",
+     "bronze_silver_gold_hof": [
+      55,
+      70,
+      82,
+      90
+     ]
+    },
+    {
+     "attribute": "Defensive Rebound",
+     "key": "defensiveRebound",
+     "bronze_silver_gold_hof": [
+      55,
+      70,
+      82,
+      90
+     ]
+    }
+   ],
+   "heightRange": "5'9 - 7'4",
+   "maxTierByHeight": {
+    "5'9": "Bronze",
+    "5'10": "Bronze",
+    "5'11": "Bronze",
+    "6'0": "Silver",
+    "6'1": "Silver",
+    "6'2": "Silver",
+    "6'3": "Silver",
+    "6'4": "Gold",
+    "6'5": "Gold",
+    "6'6": "Hall of Fame",
+    "6'7": "Hall of Fame",
+    "6'8": "Hall of Fame",
+    "6'9": "Hall of Fame",
+    "6'10": "Hall of Fame",
+    "6'11": "Hall of Fame",
+    "7'0": "Hall of Fame",
+    "7'1": "Hall of Fame",
+    "7'2": "Hall of Fame",
+    "7'3": "Hall of Fame",
+    "7'4": "Hall of Fame"
+   }
+  }
+ ]
+}
