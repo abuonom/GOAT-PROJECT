@@ -1,0 +1,441 @@
+REWORK GM SHOP - RESOCONTO PER GLI ADMIN
+GOAT League - 13 dicembre 2026 - Riferimento: NBA 2K27
+Stato: in attesa di conferma. Il sito non è ancora stato modificato.
+
+Questo documento riassume le nuove regole per i potenziamenti degli
+attributi e per l'acquisto dei livelli dei cartellini. Serve a confermarle
+prima di iniziare lo sviluppo.
+
+
+================================================================
+1. IN SINTESI
+================================================================
+
+- Un potenziamento non vale più sempre +1. Vale +3, +2 o +1 in base al
+  valore di partenza dell'attributo e non supera mai 99.
+- Gli upgrade per giocatore a stagione passano da 3 a 2.
+- Il prezzo di ogni upgrade resta quello di oggi: costo base più la
+  maggiorazione da 85 in su.
+- Lo shop controlla i cartellini: l'altezza del giocatore e gli attributi
+  richiesti da ogni livello (Bronzo, Argento, Oro, Hall of Fame).
+- Restano da decidere i prezzi dei nuovi livelli di cartellino e dei due
+  attributi che aggiungiamo al listino.
+
+
+================================================================
+2. COSA CAMBIA RISPETTO A OGGI
+================================================================
+
+Aspetto                    Oggi                      Proposta
+-------------------------  ------------------------  ------------------------
+Incremento di un           Sempre +1                 +1, +2 o +3 in base al
+attributo                                            valore di partenza
+
+Upgrade per giocatore      3                         2
+a stagione
+
+Valore attuale             Lo scrive il GM a mano    Lo legge il sistema
+dell'attributo
+
+Prezzo di un upgrade       Base più maggiorazione    Invariato
+                           da 85
+
+Cartellini acquistabili    Solo Bronzo -> Argento,   Tutti i livelli fino a
+                           10 GC, senza controlli    Hall of Fame, con
+                                                     controlli
+
+Attributi in listino       26                        28 (si aggiungono Tiro
+                                                     da vicino e Controllo
+                                                     post)
+
+
+================================================================
+3. POTENZIAMENTO DEGLI ATTRIBUTI
+================================================================
+
+L'incremento si decide in base al valore che l'attributo ha PRIMA
+dell'acquisto. Un valore sopra 75 è già ottimo, quindi da lì in su ogni
+potenziamento vale +1.
+
+Valore di partenza    Attributo normale    Attributo premium
+--------------------  -------------------  -------------------
+fino a 59             +3                   +2
+60 - 74               +2                   +2
+75 - 84               +1                   +1
+85 - 99               +1                   +1
+
+Il risultato si ferma a 99: da 98 un upgrade vale +1.
+
+ATTRIBUTI PREMIUM (tetto +2, prezzo base di 5 GC o più)
+  Tiro da 3 (5), Schiacciata in movimento (6), Schiacciata da fermo (5),
+  Controllo palla (5), Velocità con palla (5), Percezione passaggi (5),
+  Difesa perimetrale (5), Rubata (6), Stoppata (5), Velocità (5),
+  Agilità (5).
+
+ATTRIBUTI NORMALI (+3 sotto il 60, prezzo base fino a 4 GC)
+  Tiro libero (2), Tiro dalla media (4), IQ offensivo (3), Consistenza
+  offensiva (3), Layup (4), Mani (3), Precisione passaggi (4), Difesa
+  interna (4), Rimbalzo difensivo (4), IQ difensivo (4), Consistenza
+  difensiva (4), Rimbalzo offensivo (4), Forza (4), Verticale (4),
+  Resistenza (3).
+
+Esempi con i prezzi attuali:
+
+Attributo               Prima   Dopo   Incremento   Costo
+----------------------  ------  -----  -----------  -------
+Forza (normale)         58      61     +3           4 GC
+Tiro da 3 (premium)     58      60     +2           5 GC
+Tiro da 3 (premium)     72      74     +2           5 GC
+Rubata (premium)        80      81     +1           6 GC
+Tiro da 3 (premium)     90      91     +1           9 GC
+
+
+================================================================
+4. COSTI E LIMITI
+================================================================
+
+La formula del prezzo non cambia: costo base dell'attributo più la
+maggiorazione calcolata sul valore di partenza. Il prezzo è fisso per
+upgrade e non cresce con i punti ottenuti.
+
+Valore di partenza    Maggiorazione
+--------------------  -------------
+0 - 84                +0 GC
+85 - 87               +2 GC
+88 - 90               +4 GC
+91 - 93               +6 GC
+94 e oltre            +8 GC
+
+LIMITE A 2 UPGRADE
+- Ogni giocatore può avere 2 upgrade a stagione, contro i 3 di oggi.
+- Un attributo si può potenziare una sola volta a stagione.
+- Con gli incrementi variabili il massimo possibile per giocatore è +6
+  (due attributi normali sotto il 60). Oggi è +3.
+- L'acquisto di un livello di cartellino conta come uno dei 2 upgrade,
+  come già avviene.
+
+EFFETTO SUL COSTO PER PUNTO
+Calcolato sui 744 giocatori del database. Potenziare un attributo debole
+costa circa la metà, mentre spingere un attributo già buono costa come
+prima.
+
+Valore di        Quota delle coppie     GC per punto   GC per punto
+partenza         giocatore-attributo    oggi           proposta
+---------------  ---------------------  -------------  -------------
+fino a 59        31%                    4,5            1,8
+60 - 74          32%                    4,3            2,1
+75 - 84          25%                    4,2            4,2
+85 e oltre       12%                    7,8            7,8
+
+Per molti attributi oltre metà dei giocatori è sotto il 60: rubata,
+stoppata, rimbalzo offensivo, difesa interna, forza, schiacciata da fermo.
+Solo il 12% delle coppie è sopra 85.
+
+
+================================================================
+5. CARTELLINI
+================================================================
+
+NBA 2K27 ha 53 cartellini e 4 livelli: Bronzo, Argento, Oro e Hall of
+Fame. Il livello Legend non esiste più. Per ogni cartellino abbiamo
+ricostruito gli attributi richiesti a ogni livello e il livello massimo
+raggiungibile a ogni altezza, da 5'9" a 7'4". La tabella completa è
+nell'appendice.
+
+REGOLE DECISE
+- Livelli acquistabili: si compra un livello alla volta (Bronzo -> Argento,
+  Argento -> Oro, Oro -> Hall of Fame). Il livello attuale viene letto dal
+  sistema.
+- Blocco per altezza: l'acquisto è bloccato se l'altezza del giocatore non
+  permette il livello di arrivo. Esempi: Wall Up non esiste sotto 6'5",
+  Mini Marksman non esiste sopra 6'4", Pick Dodger arriva a Hall of Fame
+  fino a 6'7" ed è assente da 6'11".
+- Controllo degli attributi: per salire al livello successivo il
+  giocatore deve avere gli attributi richiesti a quella soglia. Dove i
+  requisiti sono in "e" servono tutti, dove sono in "oppure" ne basta uno.
+- Due attributi in più: Tiro da vicino e Controllo post entrano nel
+  listino, perché servono rispettivamente a 4 e a 6 cartellini.
+
+ESEMPIO: DEADEYE
+Serve Tiro dalla media OPPURE Tiro da 3 alla soglia indicata.
+Altezza da 5'9" a 7'4".
+
+  Bronzo 65 - Argento 85 - Oro 92 - Hall of Fame 99
+
+Potenziamenti e cartellini si influenzano. Per portare Deadeye a Oro serve
+un tiro a 92: con 2 upgrade a stagione conviene pianificare per tempo.
+
+PREZZI
+Voce                                   Prezzo        Stato
+-------------------------------------  ------------  ------------
+Bronzo -> Argento                      10 GC         Invariato
+Argento -> Oro                         15 GC         DA DECIDERE
+Oro -> Hall of Fame                    25 GC         DA DECIDERE
+Tiro da vicino, upgrade attributo      4 GC base     DA DECIDERE
+Controllo post, upgrade attributo      4 GC base     DA DECIDERE
+
+I prezzi "da decidere" sono solo una proposta di partenza. Una stagione
+completa dà al massimo 25 GC più 5 di carry-over: 25 GC per un Hall of
+Fame equivalgono a un'intera stagione, quindi se è troppo restrittivo
+conviene scendere.
+
+
+================================================================
+6. PUNTI DA CHIARIRE PRIMA DELLO SVILUPPO
+================================================================
+
+1. Prezzi. Decidere i prezzi di Argento -> Oro, Oro -> Hall of Fame e dei
+   due nuovi attributi (tabella nella sezione 5).
+
+2. Fonte dei requisiti. I dati vengono da nba2klab.com, un sito di terzi
+   che dichiara di basarsi su fonti 2K27 ancora modificabili prima del
+   lancio. Prima di attivare i blocchi conviene verificare in gioco un
+   campione di cartellini.
+
+3. Valore attuale degli attributi. I dati dei giocatori arrivano da un
+   sito esterno e vanno confermati come 2K27. Il sistema deve inoltre
+   sommare gli upgrade già comprati in stagione, altrimenti il controllo
+   delle soglie parte da un valore vecchio.
+
+4. Cartellini del vecchio catalogo. Sei cartellini del nostro elenco non
+   esistono più in 2K27: On-Ball Menace, Post-Up Poet, Set Shot
+   Specialist, Shifty Shooter, Boxout Beast e Rebound Chaser. Anche il
+   livello Legend è sparito. Va deciso cosa fare dove un giocatore li ha
+   già.
+
+5. Caso particolare. Unpluckable ha due strade: con Controllo post si
+   arriva fino a Oro, mentre l'Hall of Fame richiede Controllo palla a 97.
+
+
+================================================================
+7. PROSSIMI PASSI
+================================================================
+
+1. Gli admin confermano o correggono le regole di questo documento e
+   decidono i prezzi.
+2. Sviluppo: modifica del database per fasce e tetti, calcolo
+   dell'incremento sul server, nuova schermata dello shop con anteprima di
+   valore e costo.
+3. Test con un GM e rilascio.
+
+I requisiti dei 53 cartellini sono già salvati nel progetto, nel file
+docs/data/badge-requirements-2k27.json.
+
+
+
+================================================================
+APPENDICE - REQUISITI DEI 53 CARTELLINI (NBA 2K27)
+================================================================
+
+Valori nell'ordine Bronzo / Argento / Oro / Hall of Fame.
+L'altezza è l'intervallo in cui il cartellino è equipaggiabile.
+"e" = servono tutti gli attributi, "oppure" = ne basta uno.
+Fonte: nba2klab.com (non ufficiale, da verificare in gioco).
+
+--- ATTACCO INTERNO ---
+
+Aerial Wizard  (altezza 5'9" - 7'4")
+            Schiacciata in movimento 60 / 70 / 80 / 94
+    oppure Schiacciata da fermo     60 / 70 / 80 / 93
+
+Float Game  (altezza 5'9" - 7'4")
+            Tiro da vicino           65 / 80 / 90 / 96
+    oppure Layup                    65 / 85 / 93 / 95
+
+Ghost Stepper  (altezza 5'9" - 7'4")
+            Tiro da vicino           55 / 77 / 86 / 94
+    oppure Controllo post           55 / 77 / 86 / 94
+
+Hook Specialist  (altezza 5'9" - 7'4")
+            Tiro da vicino           60 / 75 / 87 / 94
+    e       Controllo post           55 / 65 / 80 / 90
+
+Layup Mixmaster  (altezza 5'9" - 7'0")
+            Layup                    70 / 83 / 90 / 99
+
+Paint Prodigy  (altezza 6'3" - 7'4")
+            Tiro da vicino           60 / 85 / 90 / 96
+
+Physical Finisher  (altezza 5'9" - 7'4")
+            Layup                    60 / 80 / 90 / 96
+    e       Forza                    60 / 70 / 80 / 90
+
+Post Powerhouse  (altezza 6'5" - 7'4")
+            Controllo post           60 / 75 / 85 / 95
+    e       Forza                    65 / 79 / 86 / 95
+
+Post Spin Catalyst  (altezza 6'1" - 7'4")
+            Controllo post           65 / 83 / 91 / 99
+
+Posterizer  (altezza 5'9" - 7'4")
+            Schiacciata in movimento 73 / 87 / 93 / 99
+    e       Verticale                65 / 75 / 80 / 90
+
+Rise Up  (altezza 6'5" - 7'4")
+            Schiacciata da fermo     60 / 81 / 90 / 99
+    e       Verticale                55 / 62 / 66 / 70
+
+
+--- DIFESA ---
+
+Ankle Braces  (altezza 5'9" - 6'9")
+            Difesa perimetrale       60 / 86 / 93 / 95
+    e       Agilità                  65 / 82 / 89 / 92
+
+Challenger  (altezza 5'9" - 6'11")
+            Difesa perimetrale       71 / 82 / 92 / 98
+
+Glove  (altezza 5'9" - 7'0")
+            Rubata                   70 / 83 / 93 / 99
+
+High-Flying Denier  (altezza 6'3" - 7'4")
+            Stoppata                 68 / 78 / 88 / 92
+    e       Verticale                60 / 74 / 80 / 83
+
+Immovable Enforcer  (altezza 5'9" - 7'4")
+            Difesa perimetrale       62 / 72 / 84 / 91
+    e       Forza                    71 / 82 / 85 / 92
+
+Interceptor  (altezza 5'9" - 7'4")
+            Rubata                   60 / 77 / 90 / 97
+
+Off-Ball Pest  (altezza 5'9" - 7'4")
+            Difesa interna           60 / 76 / 85 / 93
+    oppure Difesa perimetrale       55 / 68 / 80 / 89
+
+Paint Patroller  (altezza 6'5" - 7'4")
+            Difesa interna           60 / 71 / 77 / 84
+    e       Stoppata                 70 / 84 / 93 / 99
+
+Pick Dodger  (altezza 5'9" - 6'10")
+            Difesa perimetrale       73 / 83 / 90 / 97
+    e       Agilità                  71 / 81 / 88 / 91
+
+Post Lockdown  (altezza 6'5" - 7'4")
+            Difesa interna           65 / 82 / 88 / 93
+    e       Forza                    65 / 74 / 80 / 88
+
+Seatbelt  (altezza 5'9" - 6'9")
+            Difesa perimetrale       75 / 85 / 91 / 99
+    e       Agilità                  70 / 77 / 80 / 86
+
+Wall Up  (altezza 6'5" - 7'4")
+            Difesa interna           80 / 85 / 95 / 99
+    e       Forza                    75 / 80 / 90 / 92
+
+
+--- FISICO ---
+
+Brick Wall  (altezza 6'5" - 7'4")
+            Forza                    75 / 83 / 95 / 99
+
+Bruiser  (altezza 5'9" - 7'4")
+            Forza                    71 / 84 / 93 / 99
+
+Flash  (altezza 5'9" - 7'4")
+            Velocità                 70 / 82 / 87 / 95
+    e       Agilità                  60 / 78 / 81 / 91
+
+Pogo Stick  (altezza 5'9" - 7'4")
+            Verticale                63 / 70 / 80 / 90
+
+Slippery Off-Ball  (altezza 5'9" - 6'9")
+            Velocità                 57 / 73 / 85 / 94
+    e       Agilità                  57 / 65 / 77 / 90
+
+Work Horse  (altezza 5'9" - 7'4")
+            Agilità                  60 / 75 / 85 / 95
+    oppure Forza                    60 / 75 / 85 / 95
+
+
+--- PLAYMAKING ---
+
+Ankle Assassin  (altezza 5'9" - 6'10")
+            Controllo palla          75 / 86 / 93 / 96
+
+Bail Out  (altezza 5'9" - 7'4")
+            Precisione passaggi      85 / 93 / 96 / 99
+
+Break Starter  (altezza 5'9" - 7'4")
+            Precisione passaggi      65 / 77 / 89 / 97
+
+Dimer  (altezza 5'9" - 7'4")
+            Precisione passaggi      50 / 70 / 86 / 95
+
+Handles for Days  (altezza 5'9" - 7'0")
+            Controllo palla          71 / 81 / 90 / 95
+
+Lightning Launch  (altezza 5'9" - 6'11")
+            Velocità con palla       68 / 75 / 86 / 91
+
+Pace  (altezza 5'9" - 6'10")
+            Velocità con palla       70 / 80 / 88 / 93
+
+Strong Handle  (altezza 5'9" - 6'11")
+            Controllo palla          60 / 67 / 73 / 78
+    e       Forza                    75 / 82 / 89 / 95
+
+Unpluckable  (altezza 5'9" - 7'4")
+            Controllo post           65 / 86 / 96 / -
+    oppure Controllo palla          65 / 80 / 92 / 97
+
+Versatile Visionary  (altezza 5'9" - 7'4")
+            Precisione passaggi      65 / 80 / 90 / 99
+
+
+--- RIMBALZI ---
+
+Boxout Boss  (altezza 6'3" - 7'4")
+            Rimbalzo difensivo       65 / 75 / 90 / 98
+    e       Forza                    60 / 76 / 88 / 94
+
+Breaker  (altezza 6'3" - 7'4")
+            Rimbalzo offensivo       65 / 82 / 92 / 98
+    e       Forza                    70 / 79 / 90 / 96
+
+Crasher  (altezza 5'9" - 7'4")
+            Rimbalzo offensivo       60 / 80 / 93 / 99
+    e       Verticale                60 / 65 / 67 / 70
+
+Possession Closer  (altezza 5'9" - 7'4")
+            Rimbalzo difensivo       67 / 87 / 95 / 99
+    e       Verticale                60 / 65 / 67 / 70
+
+Sync Snatcher  (altezza 5'9" - 7'4")
+            Rimbalzo offensivo       55 / 70 / 82 / 90
+    oppure Rimbalzo difensivo       55 / 70 / 82 / 90
+
+
+--- TIRO ---
+
+Arc Cadence  (altezza 5'9" - 6'11")
+            Tiro da 3                70 / 86 / 91 / 98
+
+Deadeye  (altezza 5'9" - 7'4")
+            Tiro dalla media         65 / 85 / 92 / 99
+    oppure Tiro da 3                65 / 85 / 92 / 99
+
+Limitless Range  (altezza 5'9" - 7'4")
+            Tiro da 3                83 / 89 / 93 / 99
+
+Mini Marksman  (altezza 5'9" - 6'4")
+            Tiro dalla media         60 / 79 / 94 / 99
+    oppure Tiro da 3                60 / 79 / 94 / 99
+
+Post Fade Phenom  (altezza 5'9" - 7'4")
+            Tiro dalla media         60 / 71 / 84 / 91
+    e       Controllo post           55 / 74 / 84 / 93
+
+Quick Trigger  (altezza 5'9" - 7'4")
+            Tiro dalla media         80 / 88 / 95 / 99
+    oppure Tiro da 3                80 / 88 / 95 / 99
+
+Set and Fire  (altezza 5'9" - 7'4")
+            Tiro da 3                60 / 78 / 89 / 97
+
+Smooth Operator  (altezza 5'9" - 7'4")
+            Tiro dalla media         70 / 87 / 93 / 99
+
+Static Middy  (altezza 5'9" - 7'4")
+            Tiro dalla media         55 / 75 / 85 / 95
+
