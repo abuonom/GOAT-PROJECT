@@ -49,3 +49,6 @@ next-env.d.ts
 
 # server logs
 *.log
+
+# build locale di check:build
+/.next-check/

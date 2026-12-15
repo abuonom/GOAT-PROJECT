@@ -12,7 +12,9 @@
     "db:push": "supabase db push",
     "db:reset": "supabase db reset",
     "import:dunkest": "node scripts/import-dunkest.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:build": "node scripts/check-build.mjs",
+    "vercel:logs": "node scripts/vercel-logs.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
