@@ -97,7 +97,7 @@ const sections: Section[] = [
       { title: 'Un attributo, una volta', text: 'Lo stesso attributo può essere migliorato una sola volta per stagione sul medesimo giocatore.' },
       { title: 'Nessun limite overall', text: 'Puoi investire su qualsiasi giocatore del tuo roster, senza limiti di overall.' },
       { title: 'Crediti non spesi', text: 'A fine stagione è possibile conservare e riportare alla stagione successiva fino a 5 GC.' },
-      { title: 'Prezzi', text: 'Il costo di un potenziamento dipende dal valore attuale dell’attributo. Fanno fede i valori del listino GM Shop distribuito dalla lega.' },
+      { title: 'Prezzi', text: 'Il costo di un potenziamento dipende dall’attributo e dal suo valore attuale (più è alto, più costa). Il guadagno è +3 fino a 59, +2 da 60 a 74, +1 da 75 (+2 al massimo per gli attributi premium). Massimo 2 upgrade a giocatore a stagione, cartellini compresi. Cartellini: sblocco 10 GC, Bronze→Silver 10, Silver→Gold 15, Gold→Hall of Fame 25. Fa fede il listino GM Shop.' },
     ],
   },
 ]

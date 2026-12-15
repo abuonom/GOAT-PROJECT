@@ -3,6 +3,7 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import type { RosterMembership } from '@/types/league'
 import { invalidateRoster } from '@/lib/league/roster-cache'
+import { validatePhysical } from '@/lib/players/physical'
 
 async function getAuthContext() {
   const supabase = await createClient()
@@ -224,6 +225,8 @@ export async function createRookieForRoster(input: {
   overall: number
   draftYear: number
   positions: string[]
+  heightInches: number
+  weightLbs: number
 }): Promise<{ error?: string; slug?: string }> {
   const { supabase, user } = await getAuthContext()
   const name = input.name.trim()
@@ -232,13 +235,15 @@ export async function createRookieForRoster(input: {
   if (!Number.isInteger(input.draftYear) || input.draftYear < 2027 || input.draftYear > 2100) return { error: 'Anno di draft non valido (2027 o successivo)' }
   const positions = input.positions.filter(p => typeof p === 'string')
   if (positions.length === 0) return { error: 'Inserisci almeno una posizione' }
+  const physical = validatePhysical({ heightInches: input.heightInches, weightLbs: input.weightLbs })
+  if ('error' in physical) return { error: physical.error }
 
   const slug = `rookie-${input.draftYear}-${name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Math.random().toString(36).slice(2, 6)}`
   const admin = createAdminClient()
 
   const { error: insErr } = await admin.from('players').insert({
     slug,
-    data: { name, slug, team: 'Free Agency', teamType: 'gm_created', overall: input.overall, positions, draftYear: input.draftYear, isRookie: true, attributes: {}, badges: { list: [] } },
+    data: { name, slug, team: 'Free Agency', teamType: 'gm_created', overall: input.overall, positions, height: physical.height, weight: physical.weight, draftYear: input.draftYear, isRookie: true, attributes: {}, badges: { list: [] } },
   })
   if (insErr) return { error: insErr.message }
 

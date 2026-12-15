@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { addPlayerToRoster } from '@/lib/league/roster'
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { validatePhysical } from '@/lib/players/physical'
 
 // POST /api/roster/rookie
 // Crea un rookie nato nel gioco (non presente in NBA2K API) e lo aggiunge al roster del GM.
@@ -16,7 +17,12 @@ function slugify(name: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json()
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Non autenticato' }, { status: 401 })
+
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Richiesta non valida' }, { status: 400 })
   const name = typeof body.name === 'string' ? body.name.trim() : ''
   const overall = Number(body.overall)
   const draftYear = Number(body.draftYear)
@@ -33,6 +39,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Inserisci almeno una posizione' }, { status: 400 })
   }
 
+  const physical = validatePhysical({ heightInches: body.heightInches, weightLbs: body.weightLbs })
+  if ('error' in physical) return NextResponse.json({ error: physical.error }, { status: 400 })
+
   // Slug con prefisso per non collidere con i giocatori della lista NBA2K
   const slug = `rookie-${draftYear}-${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`
 
@@ -46,6 +55,8 @@ export async function POST(req: NextRequest) {
       teamType: 'gm_created',
       overall,
       positions,
+      height: physical.height,
+      weight: physical.weight,
       draftYear,
       isRookie: true,
       attributes: {},

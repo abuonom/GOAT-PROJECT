@@ -11,16 +11,21 @@ export interface ShopState {
 
 export function computeShopOpen(isOpen: boolean, closesAt: string | null, now = Date.now()): boolean {
   if (!isOpen) return false
-  if (closesAt && now >= Date.parse(closesAt)) return false
+  if (closesAt) {
+    const closes = Date.parse(closesAt)
+    // Data illeggibile: meglio chiuso che aperto per errore
+    if (Number.isNaN(closes) || now >= closes) return false
+  }
   return true
 }
 
 export async function getShopState(): Promise<ShopState> {
   const admin = createAdminClient()
-  const { data } = await admin.from('shop_state').select('is_open, closes_at').eq('id', 1).single()
-  const isOpen = data?.is_open ?? true
-  const closesAt = data?.closes_at ?? null
-  return { open: computeShopOpen(isOpen, closesAt), closesAt }
+  const { data, error } = await admin.from('shop_state').select('is_open, closes_at').eq('id', 1).single()
+  // Se lo stato non si legge, lo shop resta chiuso (mai acquisti con stato sconosciuto)
+  if (error || !data) return { open: false, closesAt: null }
+  const closesAt = data.closes_at ?? null
+  return { open: computeShopOpen(data.is_open ?? false, closesAt), closesAt }
 }
 
 export async function isShopOpen(): Promise<boolean> {

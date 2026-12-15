@@ -76,7 +76,7 @@ export async function GET() {
   // 2. GM Shop purchases — fetch player name+team for each slug
   const { data: purchases } = await admin
     .from('gm_shop_transactions')
-    .select('id, user_id, player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, created_at, admin_processed_at, processed_by, cancelled_at')
+    .select('id, user_id, player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, old_tier, new_tier, declared_attributes, created_at, admin_processed_at, processed_by, cancelled_at')
     .eq('season_id', season.id)
     .order('created_at', { ascending: false })
     .limit(50)
@@ -104,13 +104,15 @@ export async function GET() {
 
   for (const tx of (purchases ?? [])) {
     const f = franchise(tx.user_id)
-    const attrLabel = tx.badge_name
-      ? `Badge ${tx.badge_name} Bronze→Silver`
-      : (attrMap[tx.attribute_key] ?? tx.attribute_key)
+    const attrLabel = attrMap[tx.attribute_key] ?? tx.attribute_key
     const playerName = playerNameMap[tx.player_slug] ?? tx.player_slug.replace(/-/g, ' ')
-    // Formato: "Attributo - da -> a" oppure "Badge - Bronzo -> Argento"
+    // Formato: "Attributo - da -> a" oppure "Badge X - Sblocco -> Bronze" (+ attributi dichiarati dal GM da controllare)
+    const declared = Array.isArray(tx.declared_attributes)
+      ? (tx.declared_attributes as { key: string; value: number }[])
+          .map(d => `${attrMap[d.key] ?? d.key} ${d.value}`).join(', ')
+      : ''
     const change = tx.badge_name
-      ? `Badge ${tx.badge_name} - Bronzo -> Argento`
+      ? `Badge ${tx.badge_name} - ${tx.old_tier ?? 'Sblocco'} -> ${tx.new_tier}${declared ? ` (dichiarati: ${declared})` : ''}`
       : `${attrLabel} - ${tx.old_value} -> ${tx.new_value}`
 
     notifications.push({
@@ -154,46 +156,31 @@ export async function PATCH(request: Request) {
       .update({ admin_processed_at: new Date().toISOString(), processed_by: adminUser.id })
       .eq('id', txId)
       .is('admin_processed_at', null)
+      .is('cancelled_at', null)
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ success: true })
   }
 
   if (action === 'cancel') {
-    // Get transaction
+    // Annullamento e rimborso in un'unica transazione DB: un secondo click non rimborsa di nuovo
     const { data: tx } = await admin
       .from('gm_shop_transactions')
-      .select('id, user_id, season_id, gc_cost, player_slug, attribute_key, badge_name')
+      .select('player_slug')
       .eq('id', txId)
-      .is('cancelled_at', null)
-      .single()
-
-    if (!tx) return NextResponse.json({ error: 'Transazione non trovata o già annullata' }, { status: 404 })
-
-    // Delete the specific upgrade (matched by transaction_id)
-    await admin
-      .from('gm_shop_upgrades')
-      .delete()
-      .eq('transaction_id', txId)
-
-    // Refund GC
-    const { error: ledgerErr } = await admin.from('gm_credit_ledger').insert({
-      season_id: tx.season_id,
-      user_id: tx.user_id,
-      amount: tx.gc_cost,
-      type: 'adjustment',
-      note: `Rimborso annullamento upgrade ${tx.player_slug.replace(/-/g, ' ')} (admin)`,
-      created_by: adminUser.id,
+      .maybeSingle()
+    const note = `Rimborso annullamento upgrade ${(tx?.player_slug ?? '').replace(/-/g, ' ')} (admin)`
+    const { data: refunded, error: cancelErr } = await admin.rpc('gm_shop_cancel_transaction', {
+      p_tx_id: txId,
+      p_admin_id: adminUser.id,
+      p_note: note,
     })
-    if (ledgerErr) return NextResponse.json({ error: ledgerErr.message }, { status: 500 })
-
-    // Mark transaction as cancelled
-    await admin
-      .from('gm_shop_transactions')
-      .update({ cancelled_at: new Date().toISOString(), cancelled_by: adminUser.id })
-      .eq('id', txId)
-
-    return NextResponse.json({ success: true, refunded: tx.gc_cost })
+    if (cancelErr) {
+      console.error('gm_shop_cancel_transaction failed', cancelErr)
+      return NextResponse.json({ error: 'Annullamento non riuscito' }, { status: 500 })
+    }
+    if (refunded === null) return NextResponse.json({ error: 'Transazione non trovata o già annullata' }, { status: 404 })
+    return NextResponse.json({ success: true, refunded })
   }
 
   return NextResponse.json({ error: 'Azione non valida' }, { status: 400 })

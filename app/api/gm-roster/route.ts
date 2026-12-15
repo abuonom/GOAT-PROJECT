@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { isShopOpen } from '@/lib/league/shop-state'
+import { BADGE_ATTRIBUTE_KEY, calculateGain, GM_SHOP_RULES, isPremiumAttribute } from '@/lib/gm-shop/rules'
+import { checkDeclaredAttributes, evaluateBadgePurchase, findBadge, isBadgeTier, type DeclaredAttribute } from '@/lib/gm-shop/badges'
 
 // Il roster del GM è quello di roster_memberships (la stessa pagina /roster).
 // GET  → roster della franchigia + upgrade fatti + saldo GC
-// POST { action: 'upgrade', playerSlug, attributeKey, fromValue, toValue }
-//      → solo upgrade +1, costo dalla funzione DB calculate_upgrade_cost
+// POST { action: 'upgrade', playerSlug, attributeKey, fromValue }
+//      → il server calcola il guadagno per fascia; costo dalla funzione DB calculate_upgrade_cost
+// POST { action: 'badge', playerSlug, badgeName, currentTier, declaredAttributes }
+//      → sblocco (currentTier null) o salita di livello; blocco per altezza e soglie dichiarate
 
 type Ctx = { userId: string; seasonId: string; franchiseId: string }
 
@@ -54,7 +58,7 @@ export async function GET() {
 
   const { data: upgrades } = await admin
     .from('gm_shop_upgrades')
-    .select('player_slug, attribute_key, old_value, new_value, gc_cost')
+    .select('player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, badge_tier')
     .eq('season_id', ctx.seasonId)
     .eq('user_id', ctx.userId)
 
@@ -63,13 +67,14 @@ export async function GET() {
     p_season_id: ctx.seasonId,
   })
 
-  const playerMap = new Map<string, { name: string; overall: number; positions: string[] }>()
+  const playerMap = new Map<string, { name: string; overall: number; positions: string[]; height: string | null }>()
   for (const r of (playerRows ?? []) as { slug: string; data: Record<string, unknown> }[]) {
-    const d = r.data as { name?: string; overall?: number; positions?: string[] }
+    const d = r.data as { name?: string; overall?: number; positions?: string[]; height?: string }
     playerMap.set(r.slug, {
       name: d.name ?? r.slug,
       overall: Number(d.overall ?? 0),
       positions: Array.isArray(d.positions) ? d.positions : [],
+      height: typeof d.height === 'string' ? d.height : null,
     })
   }
 
@@ -84,6 +89,7 @@ export async function GET() {
       name: p?.name ?? m.player_slug,
       overall: p?.overall ?? 0,
       positions: p?.positions ?? [],
+      height: p?.height ?? null,
       upgrades: playerUpgrades,
       upgradeCount: playerUpgrades.length,
     }
@@ -109,34 +115,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Lo shop è chiuso al momento' }, { status: 403 })
   }
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Richiesta non valida' }, { status: 400 })
+  }
   const isBadge = body.action === 'badge'
   if (body.action !== 'upgrade' && !isBadge) {
     return NextResponse.json({ error: 'Azione non valida' }, { status: 400 })
   }
 
-  const { playerSlug, attributeKey, fromValue, toValue, badgeName } = body
-  if (!playerSlug || !attributeKey) {
+  const { playerSlug, fromValue, badgeName, currentTier, declaredAttributes } = body
+  const attributeKey: unknown = isBadge ? BADGE_ATTRIBUTE_KEY : body.attributeKey
+  if (typeof playerSlug !== 'string' || typeof attributeKey !== 'string' || !playerSlug || !attributeKey) {
     return NextResponse.json({ error: 'playerSlug e attributeKey obbligatori' }, { status: 400 })
-  }
-
-  let oldValue: number | null = null
-  let newValue: number | null = null
-  if (isBadge) {
-    // Badge Bronzo → Argento: nome del cartellino obbligatorio, nessun valore numerico
-    if (typeof badgeName !== 'string' || badgeName.trim().length === 0) {
-      return NextResponse.json({ error: 'Scrivi il nome del cartellino da aumentare' }, { status: 400 })
-    }
-  } else {
-    if (!Number.isInteger(fromValue) || fromValue < 0 || fromValue > 98) {
-      return NextResponse.json({ error: 'Valore di partenza non valido' }, { status: 400 })
-    }
-    // Regola: solo upgrade +1
-    if (toValue !== fromValue + 1) {
-      return NextResponse.json({ error: 'Sono consentiti solo upgrade di +1' }, { status: 400 })
-    }
-    oldValue = fromValue
-    newValue = toValue
   }
 
   const supabase = await createClient()
@@ -153,85 +144,136 @@ export async function POST(req: NextRequest) {
     .maybeSingle()
   if (!roster) return NextResponse.json({ error: 'Giocatore non nel tuo roster' }, { status: 400 })
 
+  const purchase = isBadge
+    ? await prepareBadgePurchase(admin, { playerSlug, badgeName, currentTier, declaredAttributes })
+    : await prepareAttributePurchase(admin, supabase, { attributeKey, fromValue })
+  if ('error' in purchase) return NextResponse.json({ error: purchase.error }, { status: 400 })
+
+  const { gcCost } = purchase
+
+  // Saldo, limite e scritture avvengono in un'unica transazione DB (blocco per GM e stagione)
+  const { data: txId, error: buyErr } = await admin.rpc('gm_shop_purchase', {
+    p_user_id: ctx.userId,
+    p_season_id: ctx.seasonId,
+    p_franchise_id: ctx.franchiseId,
+    p_player_slug: playerSlug,
+    p_attribute_key: attributeKey,
+    p_old_value: purchase.oldValue,
+    p_new_value: purchase.newValue,
+    p_gc_cost: gcCost,
+    p_badge_name: purchase.badgeName,
+    p_old_tier: purchase.oldTier,
+    p_new_tier: purchase.newTier,
+    p_declared: purchase.declared,
+    p_note: purchase.note(playerSlug),
+  })
+  if (buyErr) {
+    if (buyErr.message.includes('GC insufficienti')) {
+      return NextResponse.json({ error: buyErr.message }, { status: 400 })
+    }
+    if (buyErr.message.includes('Limite')) {
+      return NextResponse.json({ error: `Limite raggiunto: questo giocatore ha già ${GM_SHOP_RULES.MAX_UPGRADES_PER_PLAYER_PER_SEASON} upgrade questa stagione` }, { status: 400 })
+    }
+    if (buyErr.code === '23505') {
+      return NextResponse.json({ error: isBadge ? 'Cartellino già potenziato a questo livello' : 'Attributo già potenziato questa stagione' }, { status: 400 })
+    }
+    console.error('gm_shop_purchase failed', buyErr)
+    return NextResponse.json({ error: 'Acquisto non riuscito, riprova' }, { status: 500 })
+  }
+
+  return NextResponse.json({ ok: true, gcCost, txId, oldValue: purchase.oldValue, newValue: purchase.newValue, newTier: purchase.newTier })
+}
+
+type AdminClient = ReturnType<typeof createAdminClient>
+type UserClient = Awaited<ReturnType<typeof createClient>>
+
+interface PreparedPurchase {
+  gcCost: number
+  oldValue: number | null
+  newValue: number | null
+  badgeName: string | null
+  oldTier: string | null
+  newTier: string | null
+  declared: DeclaredAttribute[] | null
+  note: (playerSlug: string) => string
+}
+
+// Upgrade di attributo: il valore attuale lo scrive il GM, il guadagno e il nuovo valore li decide il server.
+async function prepareAttributePurchase(
+  admin: AdminClient,
+  supabase: UserClient,
+  input: { attributeKey: string; fromValue: unknown },
+): Promise<PreparedPurchase | { error: string }> {
+  const { attributeKey, fromValue } = input
+  if (typeof fromValue !== 'number' || !Number.isInteger(fromValue) || fromValue < 0 || fromValue > GM_SHOP_RULES.MAX_ATTRIBUTE_VALUE) {
+    return { error: 'Valore di partenza non valido' }
+  }
+  if (attributeKey === BADGE_ATTRIBUTE_KEY) return { error: 'Attributo non acquistabile' }
+
   const { data: attr } = await admin
     .from('gm_shop_attributes')
     .select('attribute_key')
     .eq('attribute_key', attributeKey)
     .eq('active', true)
     .single()
-  if (!attr) return NextResponse.json({ error: 'Attributo non acquistabile' }, { status: 400 })
+  if (!attr) return { error: 'Attributo non acquistabile' }
+
+  const gain = calculateGain(fromValue, isPremiumAttribute(attributeKey))
+  if (gain <= 0) return { error: 'Attributo già a 99: non può salire' }
+  const newValue = fromValue + gain
 
   const { data: gcCost, error: costErr } = await supabase.rpc('calculate_upgrade_cost', {
     p_attribute_key: attributeKey,
-    p_current_value: isBadge ? 0 : oldValue,
+    p_current_value: fromValue,
   })
-  if (costErr) return NextResponse.json({ error: costErr.message }, { status: 400 })
-  if (!gcCost) return NextResponse.json({ error: 'Impossibile calcolare il costo' }, { status: 400 })
+  if (costErr) return { error: costErr.message }
+  if (!gcCost) return { error: 'Impossibile calcolare il costo' }
 
-  const { data: balance } = await supabase.rpc('get_gc_balance', {
-    p_user_id: ctx.userId,
-    p_season_id: ctx.seasonId,
-  })
-  if ((balance ?? 0) < gcCost) {
-    return NextResponse.json({ error: `GC insufficienti: hai ${balance ?? 0} GC, servono ${gcCost} GC` }, { status: 400 })
+  return {
+    gcCost,
+    oldValue: fromValue,
+    newValue,
+    badgeName: null,
+    oldTier: null,
+    newTier: null,
+    declared: null,
+    note: slug => `GM Shop: ${attributeKey} su ${slug} (${fromValue}→${newValue})`,
   }
+}
 
-  const { data: tx, error: txErr } = await admin
-    .from('gm_shop_transactions')
-    .insert({
-      season_id: ctx.seasonId,
-      user_id: ctx.userId,
-      franchise_id: ctx.franchiseId,
-      player_slug: playerSlug,
-      attribute_key: attributeKey,
-      old_value: oldValue,
-      new_value: newValue,
-      gc_cost: gcCost,
-      badge_name: isBadge ? badgeName.trim() : null,
-      old_tier: isBadge ? 'Bronze' : null,
-      new_tier: isBadge ? 'Silver' : null,
-    })
-    .select('id')
-    .single()
-  if (txErr) return NextResponse.json({ error: txErr.message }, { status: 400 })
-
-  const { error: upErr } = await admin.from('gm_shop_upgrades').insert({
-    transaction_id: tx.id,
-    season_id: ctx.seasonId,
-    user_id: ctx.userId,
-    player_slug: playerSlug,
-    attribute_key: attributeKey,
-    old_value: oldValue,
-    new_value: newValue,
-    gc_cost: gcCost,
-  })
-  if (upErr) {
-    await admin.from('gm_shop_transactions').delete().eq('id', tx.id)
-    if (upErr.message.includes('3/3') || upErr.message.includes('Limite')) {
-      return NextResponse.json({ error: 'Limite raggiunto: questo giocatore ha già 3 upgrade questa stagione' }, { status: 400 })
-    }
-    if (upErr.code === '23505') {
-      return NextResponse.json({ error: 'Attributo già potenziato questa stagione' }, { status: 400 })
-    }
-    return NextResponse.json({ error: upErr.message }, { status: 400 })
+// Cartellino: sblocco (Bronzo) o salita di un livello. Il livello attuale e gli attributi li dichiara il GM;
+// il server blocca per altezza (dal giocatore) e per soglie dichiarate, gli admin controllano dopo.
+async function prepareBadgePurchase(
+  admin: AdminClient,
+  input: { playerSlug: string; badgeName: unknown; currentTier: unknown; declaredAttributes: unknown },
+): Promise<PreparedPurchase | { error: string }> {
+  const { playerSlug, badgeName, currentTier, declaredAttributes } = input
+  if (typeof badgeName !== 'string' || !findBadge(badgeName)) {
+    return { error: 'Scegli un cartellino presente in NBA 2K27' }
   }
-
-  const { error: ledgerErr } = await admin.from('gm_credit_ledger').insert({
-    season_id: ctx.seasonId,
-    user_id: ctx.userId,
-    amount: -gcCost,
-    type: 'spent',
-    reference_id: tx.id,
-    note: isBadge
-      ? `GM Shop: badge "${badgeName.trim()}" Bronzo→Argento su ${playerSlug}`
-      : `GM Shop: ${attributeKey} su ${playerSlug} (${oldValue}→${newValue})`,
-    created_by: ctx.userId,
-  })
-  if (ledgerErr) {
-    await admin.from('gm_shop_upgrades').delete().eq('transaction_id', tx.id)
-    await admin.from('gm_shop_transactions').delete().eq('id', tx.id)
-    return NextResponse.json({ error: ledgerErr.message }, { status: 400 })
+  if (currentTier !== null && currentTier !== undefined && !isBadgeTier(currentTier)) {
+    return { error: 'Livello attuale del cartellino non valido' }
   }
+  const fromTier = isBadgeTier(currentTier) ? currentTier : null
 
-  return NextResponse.json({ ok: true, gcCost })
+  const { data: player } = await admin.from('players').select('data').eq('slug', playerSlug).single()
+  const heightRaw = (player?.data as { height?: unknown } | undefined)?.height
+
+  const evaluation = evaluateBadgePurchase({ badgeName, currentTier: fromTier, heightRaw })
+  if (!evaluation.ok) return { error: evaluation.error }
+
+  const badge = findBadge(badgeName)!
+  const declaration = checkDeclaredAttributes(badge, evaluation.toTier, declaredAttributes)
+  if (!declaration.ok) return { error: declaration.error }
+
+  return {
+    gcCost: evaluation.cost,
+    oldValue: null,
+    newValue: null,
+    badgeName: badge.name,
+    oldTier: evaluation.fromTier,
+    newTier: evaluation.toTier,
+    declared: declaration.declared,
+    note: slug => `GM Shop: badge "${badge.name}" ${evaluation.fromTier ?? 'sblocco'}→${evaluation.toTier} su ${slug}`,
+  }
 }

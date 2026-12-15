@@ -7,9 +7,64 @@
  */
 
 export const GM_SHOP_RULES = {
-  MAX_UPGRADES_PER_PLAYER_PER_SEASON: 3,
+  MAX_UPGRADES_PER_PLAYER_PER_SEASON: 2,
   CARRY_OVER_MAX_GC: 5,
+  MAX_ATTRIBUTE_VALUE: 99,
 } as const
+
+/** Attributi "premium": il guadagno per upgrade è limitato a +2. */
+export const PREMIUM_ATTRIBUTE_KEYS: readonly string[] = [
+  'threePointShot', 'drivingDunk', 'standingDunk', 'ballHandle', 'speedWithBall',
+  'passPerception', 'perimeterDefense', 'interiorDefense', 'steal', 'block',
+  'defensiveRebound', 'offensiveRebound', 'speed', 'agility',
+]
+
+export const PREMIUM_GAIN_CAP = 2
+
+// Guadagno per fascia, in base al valore PRIMA dell'upgrade.
+const GAIN_BANDS: { min: number; gain: number }[] = [
+  { min: 75, gain: 1 },
+  { min: 60, gain: 2 },
+  { min: 0, gain: 3 },
+]
+
+export function isPremiumAttribute(attributeKey: string): boolean {
+  return PREMIUM_ATTRIBUTE_KEYS.includes(attributeKey)
+}
+
+/**
+ * Punti guadagnati con un upgrade: dipende dal valore di partenza,
+ * limitato a +2 per gli attributi premium e mai oltre 99.
+ */
+export function calculateGain(currentValue: number, isPremium: boolean): number {
+  const room = GM_SHOP_RULES.MAX_ATTRIBUTE_VALUE - currentValue
+  if (room <= 0) return 0
+  const band = GAIN_BANDS.find(b => currentValue >= b.min)?.gain ?? 1
+  const capped = isPremium ? Math.min(band, PREMIUM_GAIN_CAP) : band
+  return Math.min(capped, room)
+}
+
+// Cartellini (NBA 2K27: 4 livelli). Prezzo fisso, nessuna maggiorazione.
+export const BADGE_TIERS_2K27 = ['Bronze', 'Silver', 'Gold', 'Hall of Fame'] as const
+export type BadgeTier = (typeof BADGE_TIERS_2K27)[number]
+
+/** Voce del listino (gm_shop_attributes) usata per tutti gli acquisti di cartellini. */
+export const BADGE_ATTRIBUTE_KEY = 'badge_bronze_silver'
+
+/** Costo per sbloccare un cartellino nuovo (livello Bronzo). */
+export const BADGE_UNLOCK_COST = 10
+
+/** Costo per salire dal livello indicato al successivo. */
+export const BADGE_LEVEL_UP_COST: Record<Exclude<BadgeTier, 'Hall of Fame'>, number> = {
+  Bronze: 10,
+  Silver: 15,
+  Gold: 25,
+}
+
+export function nextBadgeTier(tier: BadgeTier): BadgeTier | null {
+  const i = BADGE_TIERS_2K27.indexOf(tier)
+  return i >= 0 && i < BADGE_TIERS_2K27.length - 1 ? BADGE_TIERS_2K27[i + 1] : null
+}
 
 // GC milestones lookup table (step function, not linear).
 // Source: Excel rows 4–12, column K (partite) and L (GC totali).
