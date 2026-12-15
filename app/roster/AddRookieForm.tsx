@@ -17,6 +17,9 @@ export default function AddRookieForm({ onAdded, onError }: Props) {
   const [overall, setOverall] = useState('')
   const [draftYear, setDraftYear] = useState('2027')
   const [positions, setPositions] = useState<string[]>([])
+  const [heightFeet, setHeightFeet] = useState('')
+  const [heightIn, setHeightIn] = useState('')
+  const [weight, setWeight] = useState('')
   const [busy, setBusy] = useState(false)
 
   function togglePosition(p: string) {
@@ -25,10 +28,17 @@ export default function AddRookieForm({ onAdded, onError }: Props) {
 
   async function submit() {
     setBusy(true)
-    const result = await createRookieForRoster({ name, overall: Number(overall), draftYear: Number(draftYear), positions })
+    const result = await createRookieForRoster({
+      name,
+      overall: Number(overall),
+      draftYear: Number(draftYear),
+      positions,
+      heightInches: Number(heightFeet) * 12 + Number(heightIn),
+      weightLbs: Number(weight),
+    })
     setBusy(false)
     if (result.error) { onError(result.error); return }
-    setName(''); setOverall(''); setPositions([]); setOpen(false)
+    setName(''); setOverall(''); setPositions([]); setHeightFeet(''); setHeightIn(''); setWeight(''); setOpen(false)
     onAdded()
   }
 
@@ -56,6 +66,11 @@ export default function AddRookieForm({ onAdded, onError }: Props) {
         <input placeholder="Overall (40–99)" type="number" value={overall} onChange={e => setOverall(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm" style={inputStyle} />
         <input placeholder="Anno draft" type="number" min={2027} value={draftYear} onChange={e => setDraftYear(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm" style={inputStyle} />
       </div>
+      <div className="flex gap-3">
+        <input placeholder="Altezza (piedi)" type="number" min={5} max={7} value={heightFeet} onChange={e => setHeightFeet(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm" style={inputStyle} />
+        <input placeholder="Pollici (0–11)" type="number" min={0} max={11} value={heightIn} onChange={e => setHeightIn(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm" style={inputStyle} />
+        <input placeholder="Peso (lbs)" type="number" value={weight} onChange={e => setWeight(e.target.value)} className="flex-1 rounded-lg px-3 py-2 text-sm" style={inputStyle} />
+      </div>
       <div className="flex gap-2">
         {POSITIONS.map(p => (
           <button
@@ -75,7 +90,7 @@ export default function AddRookieForm({ onAdded, onError }: Props) {
         <button onClick={() => setOpen(false)} className="flex-1 rounded-lg py-2 text-sm" style={{ border: '1px solid var(--border)', color: 'var(--text-sec)' }}>Annulla</button>
         <button
           onClick={submit}
-          disabled={busy || !name || !overall || positions.length === 0}
+          disabled={busy || !name || !overall || positions.length === 0 || !heightFeet || heightIn === '' || !weight}
           className="flex-1 rounded-lg py-2 text-sm font-bold disabled:opacity-50"
           style={{ background: 'var(--gold)', color: '#000' }}
         >{busy ? '...' : 'Aggiungi al roster'}</button>
