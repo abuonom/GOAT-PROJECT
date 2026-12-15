@@ -1,5 +1,5 @@
 REWORK GM SHOP - RESOCONTO PER GLI ADMIN
-GOAT League - 13 dicembre 2026 - Riferimento: NBA 2K27
+GOAT League - 15 dicembre 2026 - Riferimento: NBA 2K27
 Stato: in attesa di conferma. Il sito non è ancora stato modificato.
 
 Questo documento riassume le nuove regole per i potenziamenti degli
@@ -66,17 +66,19 @@ fino a 59             +3                   +2
 
 Il risultato si ferma a 99: da 98 un upgrade vale +1.
 
-ATTRIBUTI PREMIUM (tetto +2, prezzo base di 5 GC o più)
+ATTRIBUTI PREMIUM (14, tetto +2 anche sotto il 60)
+  Sono gli 11 attributi con prezzo base di 5 GC o più, più Difesa interna
+  e i due rimbalzi, spostati qui per decisione degli admin.
   Tiro da 3 (5), Schiacciata in movimento (6), Schiacciata da fermo (5),
   Controllo palla (5), Velocità con palla (5), Percezione passaggi (5),
   Difesa perimetrale (5), Rubata (6), Stoppata (5), Velocità (5),
-  Agilità (5).
+  Agilità (5), Difesa interna (4), Rimbalzo difensivo (4), Rimbalzo
+  offensivo (4).
 
-ATTRIBUTI NORMALI (+3 sotto il 60, prezzo base fino a 4 GC)
+ATTRIBUTI NORMALI (12, +3 sotto il 60)
   Tiro libero (2), Tiro dalla media (4), IQ offensivo (3), Consistenza
-  offensiva (3), Layup (4), Mani (3), Precisione passaggi (4), Difesa
-  interna (4), Rimbalzo difensivo (4), IQ difensivo (4), Consistenza
-  difensiva (4), Rimbalzo offensivo (4), Forza (4), Verticale (4),
+  offensiva (3), Layup (4), Mani (3), Precisione passaggi (4), IQ
+  difensivo (4), Consistenza difensiva (4), Forza (4), Verticale (4),
   Resistenza (3).
 
 Esempi con i prezzi attuali:
@@ -122,7 +124,7 @@ prima.
 Valore di        Quota delle coppie     GC per punto   GC per punto
 partenza         giocatore-attributo    oggi           proposta
 ---------------  ---------------------  -------------  -------------
-fino a 59        31%                    4,5            1,8
+fino a 59        31%                    4,5            1,9
 60 - 74          32%                    4,3            2,1
 75 - 84          25%                    4,2            4,2
 85 e oltre       12%                    7,8            7,8
