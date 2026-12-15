@@ -34,8 +34,8 @@ attributo                                            valore di partenza
 Upgrade per giocatore      3                         2
 a stagione
 
-Valore attuale             Lo scrive il GM a mano    Lo legge il sistema
-dell'attributo
+Valore attuale             Lo scrive il GM a mano    Invariato: lo scrive il GM
+dell'attributo                                       a mano
 
 Prezzo di un upgrade       Base più maggiorazione    Invariato
                            da 85
@@ -146,8 +146,8 @@ nell'appendice.
 
 REGOLE DECISE
 - Livelli acquistabili: si compra un livello alla volta (Bronzo -> Argento,
-  Argento -> Oro, Oro -> Hall of Fame). Il livello attuale viene letto dal
-  sistema.
+  Argento -> Oro, Oro -> Hall of Fame). Il GM indica il cartellino e il
+  suo livello attuale, come oggi indica il nome.
 - Blocco per altezza: l'acquisto è bloccato se l'altezza del giocatore non
   permette il livello di arrivo. Esempi: Wall Up non esiste sotto 6'5",
   Mini Marksman non esiste sopra 6'4", Pick Dodger arriva a Hall of Fame
@@ -194,10 +194,10 @@ conviene scendere.
    lancio. Prima di attivare i blocchi conviene verificare in gioco un
    campione di cartellini.
 
-3. Valore attuale degli attributi. I dati dei giocatori arrivano da un
-   sito esterno e vanno confermati come 2K27. Il sistema deve inoltre
-   sommare gli upgrade già comprati in stagione, altrimenti il controllo
-   delle soglie parte da un valore vecchio.
+3. Valore attuale degli attributi. Resta sempre scritto a mano dal GM,
+   come oggi. L'incremento e il prezzo dipendono da quel valore, quindi
+   un valore sbagliato cambia entrambi: il GM deve copiarlo con attenzione
+   dalla schermata del gioco.
 
 4. Cartellini del vecchio catalogo. Sei cartellini del nostro elenco non
    esistono più in 2K27: On-Ball Menace, Post-Up Poet, Set Shot
