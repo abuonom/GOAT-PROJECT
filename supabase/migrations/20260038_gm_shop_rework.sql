@@ -29,7 +29,8 @@ ALTER TABLE gm_shop_upgrades
   CHECK (
     old_value IS NULL
     OR (old_value BETWEEN 0 AND 99 AND new_value BETWEEN old_value + 1 AND 99 AND new_value <= old_value + 3)
-  );
+  ) NOT VALID;  -- vale per le righe nuove; le vecchie non bloccano la migration
+-- Dopo aver controllato i dati: ALTER TABLE gm_shop_upgrades VALIDATE CONSTRAINT gm_shop_upgrades_value_range;
 
 -- 4. Limite: 2 upgrade per giocatore a stagione -----------------------------
 CREATE OR REPLACE FUNCTION check_upgrade_limit()

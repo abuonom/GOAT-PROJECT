@@ -115,7 +115,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Lo shop è chiuso al momento' }, { status: 403 })
   }
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Richiesta non valida' }, { status: 400 })
+  }
   const isBadge = body.action === 'badge'
   if (body.action !== 'upgrade' && !isBadge) {
     return NextResponse.json({ error: 'Azione non valida' }, { status: 400 })

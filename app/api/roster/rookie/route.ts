@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { addPlayerToRoster } from '@/lib/league/roster'
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { validatePhysical } from '@/lib/players/physical'
 
 // POST /api/roster/rookie
@@ -17,7 +17,12 @@ function slugify(name: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json()
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Non autenticato' }, { status: 401 })
+
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Richiesta non valida' }, { status: 400 })
   const name = typeof body.name === 'string' ? body.name.trim() : ''
   const overall = Number(body.overall)
   const draftYear = Number(body.draftYear)
