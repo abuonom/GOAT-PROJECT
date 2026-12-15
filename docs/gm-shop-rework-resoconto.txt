@@ -18,8 +18,9 @@ prima di iniziare lo sviluppo.
   maggiorazione da 85 in su.
 - Lo shop controlla i cartellini: l'altezza del giocatore e gli attributi
   richiesti da ogni livello (Bronzo, Argento, Oro, Hall of Fame).
-- Restano da decidere i prezzi dei nuovi livelli di cartellino e dei due
-  attributi che aggiungiamo al listino.
+- Un cartellino che il giocatore non ha si sblocca a Bronzo per 10 GC.
+- Prezzi confermati: Bronzo -> Argento 10 GC, Argento -> Oro 15 GC,
+  Oro -> Hall of Fame 25 GC, Tiro da vicino e Controllo post 4 GC base.
 
 
 ================================================================
@@ -40,9 +41,9 @@ dell'attributo                                       a mano
 Prezzo di un upgrade       Base più maggiorazione    Invariato
                            da 85
 
-Cartellini acquistabili    Solo Bronzo -> Argento,   Tutti i livelli fino a
-                           10 GC, senza controlli    Hall of Fame, con
-                                                     controlli
+Cartellini acquistabili    Solo Bronzo -> Argento,   Sblocco a Bronzo e tutti i
+                           10 GC, senza controlli    livelli fino a Hall of
+                                                     Fame, con controlli
 
 Attributi in listino       26                        28 (si aggiungono Tiro
                                                      da vicino e Controllo
@@ -113,8 +114,8 @@ LIMITE A 2 UPGRADE
 - Un attributo si può potenziare una sola volta a stagione.
 - Con gli incrementi variabili il massimo possibile per giocatore è +6
   (due attributi normali sotto il 60). Oggi è +3.
-- L'acquisto di un livello di cartellino conta come uno dei 2 upgrade,
-  come già avviene.
+- Ogni acquisto di cartellino conta come uno dei 2 upgrade: sia lo sblocco
+  a Bronzo sia il passaggio a un livello superiore.
 
 EFFETTO SUL COSTO PER PUNTO
 Calcolato sui 744 giocatori del database. Potenziare un attributo debole
@@ -145,9 +146,12 @@ raggiungibile a ogni altezza, da 5'9" a 7'4". La tabella completa è
 nell'appendice.
 
 REGOLE DECISE
-- Livelli acquistabili: si compra un livello alla volta (Bronzo -> Argento,
-  Argento -> Oro, Oro -> Hall of Fame). Il GM indica il cartellino e il
-  suo livello attuale, come oggi indica il nome.
+- Sblocco: un cartellino che il giocatore non ha si sblocca a Bronzo per
+  10 GC, sempre. Vale solo se l'altezza del giocatore permette almeno il
+  Bronzo e se ha gli attributi richiesti alla soglia Bronzo.
+- Livelli acquistabili: dopo lo sblocco si sale un livello alla volta
+  (Bronzo -> Argento, Argento -> Oro, Oro -> Hall of Fame). Il GM indica
+  il cartellino e il suo livello attuale, come oggi indica il nome.
 - Blocco per altezza: l'acquisto è bloccato se l'altezza del giocatore non
   permette il livello di arrivo. Esempi: Wall Up non esiste sotto 6'5",
   Mini Marksman non esiste sopra 6'4", Pick Dodger arriva a Hall of Fame
@@ -170,24 +174,23 @@ un tiro a 92: con 2 upgrade a stagione conviene pianificare per tempo.
 PREZZI
 Voce                                   Prezzo        Stato
 -------------------------------------  ------------  ------------
-Bronzo -> Argento                      10 GC         Invariato
-Argento -> Oro                         15 GC         DA DECIDERE
-Oro -> Hall of Fame                    25 GC         DA DECIDERE
-Tiro da vicino, upgrade attributo      4 GC base     DA DECIDERE
-Controllo post, upgrade attributo      4 GC base     DA DECIDERE
+Sblocco cartellino (a Bronzo)          10 GC         Confermato
+Bronzo -> Argento                      10 GC         Confermato
+Argento -> Oro                         15 GC         Confermato
+Oro -> Hall of Fame                    25 GC         Confermato
+Tiro da vicino, upgrade attributo      4 GC base     Confermato
+Controllo post, upgrade attributo      4 GC base     Confermato
 
-I prezzi "da decidere" sono solo una proposta di partenza. Una stagione
-completa dà al massimo 25 GC più 5 di carry-over: 25 GC per un Hall of
-Fame equivalgono a un'intera stagione, quindi se è troppo restrittivo
-conviene scendere.
+I cartellini non hanno maggiorazione per fascia, solo il prezzo fisso.
+Una stagione completa dà al massimo 25 GC più 5 di carry-over: 25 GC per
+un Hall of Fame equivalgono a un'intera stagione.
 
 
 ================================================================
 6. PUNTI DA CHIARIRE PRIMA DELLO SVILUPPO
 ================================================================
 
-1. Prezzi. Decidere i prezzi di Argento -> Oro, Oro -> Hall of Fame e dei
-   due nuovi attributi (tabella nella sezione 5).
+1. Prezzi. Confermati dagli admin (tabella nella sezione 5).
 
 2. Fonte dei requisiti. I dati vengono da nba2klab.com, un sito di terzi
    che dichiara di basarsi su fonti 2K27 ancora modificabili prima del
