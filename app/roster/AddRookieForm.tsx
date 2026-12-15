@@ -27,6 +27,12 @@ export default function AddRookieForm({ onAdded, onError }: Props) {
   }
 
   async function submit() {
+    const feet = Number(heightFeet)
+    const inches = Number(heightIn)
+    if (!Number.isInteger(feet) || feet < 5 || feet > 7 || !Number.isInteger(inches) || inches < 0 || inches > 11) {
+      onError('Altezza non valida: piedi 5–7 e pollici 0–11')
+      return
+    }
     setBusy(true)
     const result = await createRookieForRoster({
       name,

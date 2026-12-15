@@ -76,7 +76,7 @@ export async function GET() {
   // 2. GM Shop purchases — fetch player name+team for each slug
   const { data: purchases } = await admin
     .from('gm_shop_transactions')
-    .select('id, user_id, player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, created_at, admin_processed_at, processed_by, cancelled_at')
+    .select('id, user_id, player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, old_tier, new_tier, declared_attributes, created_at, admin_processed_at, processed_by, cancelled_at')
     .eq('season_id', season.id)
     .order('created_at', { ascending: false })
     .limit(50)
@@ -104,13 +104,15 @@ export async function GET() {
 
   for (const tx of (purchases ?? [])) {
     const f = franchise(tx.user_id)
-    const attrLabel = tx.badge_name
-      ? `Badge ${tx.badge_name} Bronze→Silver`
-      : (attrMap[tx.attribute_key] ?? tx.attribute_key)
+    const attrLabel = attrMap[tx.attribute_key] ?? tx.attribute_key
     const playerName = playerNameMap[tx.player_slug] ?? tx.player_slug.replace(/-/g, ' ')
-    // Formato: "Attributo - da -> a" oppure "Badge - Bronzo -> Argento"
+    // Formato: "Attributo - da -> a" oppure "Badge X - Sblocco -> Bronze" (+ attributi dichiarati dal GM da controllare)
+    const declared = Array.isArray(tx.declared_attributes)
+      ? (tx.declared_attributes as { key: string; value: number }[])
+          .map(d => `${attrMap[d.key] ?? d.key} ${d.value}`).join(', ')
+      : ''
     const change = tx.badge_name
-      ? `Badge ${tx.badge_name} - Bronzo -> Argento`
+      ? `Badge ${tx.badge_name} - ${tx.old_tier ?? 'Sblocco'} -> ${tx.new_tier}${declared ? ` (dichiarati: ${declared})` : ''}`
       : `${attrLabel} - ${tx.old_value} -> ${tx.new_value}`
 
     notifications.push({

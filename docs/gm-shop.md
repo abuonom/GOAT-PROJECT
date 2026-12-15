@@ -32,10 +32,26 @@ Fonte normativa: `GM_SHOP_Definitivo_2K27_Attributo_Unico.xlsx`
 | Verticale | vertical | 4 | Atletismo |
 | Resistenza | stamina | 3 | Atletismo |
 | Agilità | agility | 5 | Atletismo |
-| Badge Bronzo → Argento | badge_bronze_silver | **10** | Badge |
+| Tiro da vicino | closeShot | 4 | Tiro |
+| Controllo post | postControl | 4 | Finishing |
+| Cartellini (sblocco e livelli) | badge_bronze_silver | vedi sotto | Badge |
 
-**PENDENTE**: `Accelerazione` (5 GC) — attributo presente in Excel ma assente
-nel PlayerAttributes schema del DB. Da aggiungere quando lo scraping viene aggiornato.
+L'attributo `Accelerazione` resta escluso dal listino.
+
+## Guadagno per upgrade (rework 2K27)
+
+Il guadagno NON è più fisso +1: dipende dal valore PRIMA dell'upgrade e il nuovo valore lo calcola il server
+(`lib/gm-shop/rules.ts`, `calculateGain`). Mai oltre 99. Il valore attuale lo scrive sempre a mano il GM.
+
+| Valore di partenza | Attributo normale | Attributo premium |
+|---|---|---|
+| ≤ 59 | +3 | +2 |
+| 60–74 | +2 | +2 |
+| 75–99 | +1 | +1 |
+
+Attributi **premium** (14, tetto +2): threePointShot, drivingDunk, standingDunk, ballHandle, speedWithBall,
+passPerception, perimeterDefense, interiorDefense, steal, block, defensiveRebound, offensiveRebound, speed, agility.
+Tutti gli altri sono normali.
 
 ## Maggiorazione progressiva
 
@@ -49,13 +65,30 @@ Basata sul valore dell'attributo **PRIMA** dell'upgrade:
 | 91–93 | +6 GC |
 | 94+ | +8 GC |
 
-I badge upgrade (Bronzo → Argento) NON hanno maggiorazione progressiva: sempre 10 GC.
+Il prezzo è fisso per upgrade (non dipende dal guadagno).
+
+## Cartellini (NBA 2K27: 4 livelli, niente Legend)
+
+Catalogo e soglie in `lib/gm-shop/badge-requirements-2k27.json` (53 cartellini, fonte di terzi da verificare in gioco).
+Nessuna maggiorazione progressiva.
+
+| Acquisto | Costo |
+|---|---|
+| Sblocco (cartellino che il giocatore non ha → Bronze) | 10 GC |
+| Bronze → Silver | 10 GC |
+| Silver → Gold | 15 GC |
+| Gold → Hall of Fame | 25 GC |
+
+- Un livello alla volta. Il GM indica a mano cartellino, livello attuale e gli attributi richiesti.
+- Il server blocca se l'altezza del giocatore (`players.data.height`) non consente il livello (tabella in JSON).
+- Gli attributi dichiarati (AND/OR secondo il cartellino) vengono salvati in `gm_shop_transactions.declared_attributes` e mostrati agli admin per il controllo.
+- Per questo i nuovi giocatori (rookie) devono avere altezza e peso.
 
 ## Regole business
 
-1. **Max 3 upgrade per giocatore per stagione** — enforced da trigger DB + UNIQUE constraint
-2. **Ogni attributo: max 1 volta per stagione** per giocatore — enforced da `UNIQUE(season_id, user_id, player_slug, attribute_key)`
-3. **Badge Bronzo → Argento** = 1 upgrade (conta nel conteggio 3/3)
+1. **Max 2 upgrade per giocatore per stagione** — enforced da trigger DB (`check_upgrade_limit`)
+2. **Ogni attributo (o cartellino): max 1 volta per stagione** per giocatore — enforced da UNIQUE INDEX `gm_shop_upgrades_once_per_season` (season, user, player, attribute_key, badge_name)
+3. **Ogni acquisto di cartellino** (sblocco o livello) = 1 upgrade (conta nel conteggio 2/2)
 4. **GC non possono essere negativi** — enforced da trigger `check_gc_balance`
 5. **Carry-over massimo 5 GC** a fine stagione — enforced da `transition_season()` RPC
 
@@ -81,9 +114,9 @@ Formula bilancio: `GC disponibili = GC_maturati + GC_carry_over - GC_spesi + GC_
 ## Architettura regole
 
 ```
-lib/gm-shop/rules.ts    → preview frontend (NON autoritative)
+lib/gm-shop/rules.ts, badges.ts → regole (guadagno, prezzi cartellini, altezza); il server le riapplica
    ↕
-app/api/gm-shop/        → server actions (validazione + transazione atomica)
+app/api/gm-roster/      → POST acquisto (validazione + transazione con rollback manuale)
    ↕
 Supabase DB             → constraint, trigger, RPC (fonte di verità)
 ```
@@ -97,10 +130,10 @@ NON duplicare le regole fuori da questi tre livelli.
 2. Verifica ruolo (gm)
 3. Verifica stagione attiva
 4. Verifica proprietà giocatore (roster_memberships)
-5. Verifica upgrade count < 3 (gm_shop_upgrades)
+5. Verifica upgrade count < 2 (gm_shop_upgrades)
 6. Verifica attributo non già upgradato (UNIQUE constraint)
-7. Leggi valore attuale (players.data->attributes)
-8. calculate_upgrade_cost(attribute_key, current_value)
+7. Valore attuale scritto dal GM (0–99); il server calcola guadagno e nuovo valore (cartellini: altezza + soglie dichiarate)
+8. calculate_upgrade_cost(attribute_key, current_value) / prezzo fisso cartellino
 9. Verifica GC disponibili >= costo
 10. BEGIN TRANSACTION
     a. INSERT gm_shop_transactions

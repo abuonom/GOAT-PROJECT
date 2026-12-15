@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import type { GmShopAttribute } from '@/types/league'
-import { calculateUpgradeCost, GM_SHOP_RULES } from '@/lib/gm-shop/rules'
+import { BADGE_TIERS_2K27, calculateGain, calculateUpgradeCost, GM_SHOP_RULES, isPremiumAttribute, type BadgeTier } from '@/lib/gm-shop/rules'
+import { BADGES, checkDeclaredAttributes, evaluateBadgePurchase, findBadge, maxTierForHeight, requirementsForTier } from '@/lib/gm-shop/badges'
+import { parseHeightInches } from '@/lib/players/physical'
 import PriceList from '@/components/PriceList'
 import GamesProgress from '@/components/GamesProgress'
 
@@ -12,8 +14,9 @@ interface RosterEntry {
   name: string
   overall: number
   positions: string[]
+  height: string | null
   upgradeCount: number
-  upgrades: { attribute_key: string; old_value: number | null; new_value: number | null; gc_cost: number }[]
+  upgrades: { attribute_key: string; old_value: number | null; new_value: number | null; gc_cost: number; badge_name: string | null }[]
 }
 
 interface RosterResponse {
@@ -49,17 +52,22 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
   const [savingClosesAt, setSavingClosesAt] = useState(false)
   const [togglingShop, setTogglingShop] = useState(false)
 
-  const [selected, setSelected] = useState<RosterEntry | null>(null)
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
   const [attr, setAttr] = useState<GmShopAttribute | null>(null)
   const [attrTab, setAttrTab] = useState<(typeof CATEGORIES)[number]>('Tiro')
   const [fromValue, setFromValue] = useState<number | ''>('')
   const [badgeName, setBadgeName] = useState('')
+  // '' = non scelto, 'none' = il giocatore non ha il cartellino, altrimenti il livello attuale
+  const [badgeTier, setBadgeTier] = useState<'' | 'none' | BadgeTier>('')
+  const [declared, setDeclared] = useState<Record<string, number | ''>>({})
   const [submitting, setSubmitting] = useState(false)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
 
   const showToast = useCallback((msg: string, ok = true) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
     setToast({ msg, ok })
-    setTimeout(() => setToast(null), 4000)
+    toastTimer.current = setTimeout(() => setToast(null), 4000)
   }, [])
 
   const loadRoster = useCallback(async () => {
@@ -113,49 +121,93 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
     showToast(value ? 'Chiusura programmata' : 'Chiusura programmata rimossa')
   }
 
+  const selected = roster?.roster.find(p => p.slug === selectedSlug) ?? null
   const isBadge = attr?.is_badge_upgrade === true
 
-  // Costo: badge fisso, attributo = base + maggiorazione dal valore attuale
-  const previewCost = useMemo(() => {
-    if (!attr) return null
-    if (isBadge) return attr.base_cost
-    if (fromValue === '') return null
-    return calculateUpgradeCost(attr.base_cost, Number(fromValue), false)
+  // Guadagno per fascia: dipende dal valore attuale e dal tipo di attributo
+  const gain = useMemo(() => {
+    if (!attr || isBadge || fromValue === '') return null
+    return calculateGain(Number(fromValue), isPremiumAttribute(attr.attribute_key))
   }, [attr, fromValue, isBadge])
 
+  // Cartellino: costo e blocchi (altezza, livello) dal catalogo 2K27
+  const badgeEval = useMemo(() => {
+    if (!isBadge || !selected || !badgeName || badgeTier === '') return null
+    return evaluateBadgePurchase({
+      badgeName,
+      currentTier: badgeTier === 'none' ? null : badgeTier,
+      heightRaw: selected.height,
+    })
+  }, [isBadge, selected, badgeName, badgeTier])
+  const badgeDef = badgeName ? findBadge(badgeName) : undefined
+  const badgeRequired = useMemo(
+    () => (badgeDef && badgeEval?.ok ? requirementsForTier(badgeDef, badgeEval.toTier).filter(r => r.min !== null) : []),
+    [badgeDef, badgeEval],
+  )
+  const badgeDeclaration = useMemo(() => {
+    if (!badgeDef || !badgeEval?.ok) return null
+    const input = Object.entries(declared).filter(([, v]) => v !== '').map(([key, value]) => ({ key, value }))
+    return checkDeclaredAttributes(badgeDef, badgeEval.toTier, input)
+  }, [badgeDef, badgeEval, declared])
+  const heightInches = parseHeightInches(selected?.height)
+  const availableBadges = useMemo(
+    () => (heightInches === null ? [] : BADGES.filter(b => maxTierForHeight(b, heightInches) !== null)),
+    [heightInches],
+  )
+
+  // Costo: badge dal catalogo, attributo = base + maggiorazione dal valore attuale
+  const previewCost = useMemo(() => {
+    if (!attr) return null
+    if (isBadge) return badgeEval?.ok ? badgeEval.cost : null
+    if (fromValue === '') return null
+    return calculateUpgradeCost(attr.base_cost, Number(fromValue), false)
+  }, [attr, fromValue, isBadge, badgeEval])
+
   const alreadyUpgraded = useMemo(
-    () => new Set((selected?.upgrades ?? []).map(u => u.attribute_key)),
+    () => new Set((selected?.upgrades ?? []).filter(u => !u.badge_name).map(u => u.attribute_key)),
     [selected]
   )
+  const badgeAlreadyBought = !!badgeName && !!selected?.upgrades.some(u => u.badge_name?.toLowerCase() === badgeName.toLowerCase())
   const remaining = selected ? GM_SHOP_RULES.MAX_UPGRADES_PER_PLAYER_PER_SEASON - selected.upgradeCount : 0
 
   const visibleAttrs = useMemo(() => catalog.filter(a => a.category === attrTab), [catalog, attrTab])
 
   const valueOk = isBadge
-    ? badgeName.trim().length > 0
-    : fromValue !== '' && Number(fromValue) >= 0 && Number(fromValue) <= 98
+    ? !!badgeEval?.ok && badgeDeclaration?.ok === true && !badgeAlreadyBought
+    : fromValue !== '' && Number.isInteger(Number(fromValue)) && Number(fromValue) >= 0 && Number(fromValue) <= 99 && (gain ?? 0) > 0
   const canAfford = roster && previewCost !== null ? roster.balance >= previewCost : false
   const canBuy = !!selected && !!attr && valueOk && canAfford && shopOpen && remaining > 0 && !submitting
 
-  function pickPlayer(p: RosterEntry) {
-    setSelected(p)
-    setAttr(null)
+  function resetInputs() {
     setFromValue('')
     setBadgeName('')
+    setBadgeTier('')
+    setDeclared({})
+  }
+
+  function pickPlayer(p: RosterEntry) {
+    setSelectedSlug(p.slug)
+    setAttr(null)
+    resetInputs()
   }
 
   function pickAttribute(a: GmShopAttribute) {
     setAttr(a)
-    setFromValue('')
-    setBadgeName('')
+    resetInputs()
   }
 
   async function buy() {
     if (!selected || !attr || !canBuy) return
     setSubmitting(true)
     const body = isBadge
-      ? { action: 'badge', playerSlug: selected.slug, attributeKey: attr.attribute_key, badgeName: badgeName.trim() }
-      : { action: 'upgrade', playerSlug: selected.slug, attributeKey: attr.attribute_key, fromValue: Number(fromValue), toValue: Number(fromValue) + 1 }
+      ? {
+          action: 'badge',
+          playerSlug: selected.slug,
+          badgeName,
+          currentTier: badgeTier === 'none' ? null : badgeTier,
+          declaredAttributes: Object.entries(declared).filter(([, v]) => v !== '').map(([key, value]) => ({ key, value })),
+        }
+      : { action: 'upgrade', playerSlug: selected.slug, attributeKey: attr.attribute_key, fromValue: Number(fromValue) }
 
     const res = await fetch('/api/gm-roster', {
       method: 'POST',
@@ -165,11 +217,12 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
     const json = await res.json()
     setSubmitting(false)
     if (!res.ok) { showToast(json.error ?? 'Errore', false); return }
-    showToast(`Upgrade confermato: −${json.gcCost} GC`)
+    showToast(json.newValue != null
+      ? `Upgrade confermato: ${json.oldValue} → ${json.newValue} (−${json.gcCost} GC)`
+      : `Cartellino confermato: ${json.newTier} (−${json.gcCost} GC)`)
     await loadRoster()
     setAttr(null)
-    setFromValue('')
-    setBadgeName('')
+    resetInputs()
   }
 
   if (loading || !roster) {
@@ -303,7 +356,7 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
                     }}
                   >
                     <span className="text-sm" style={{ color: done ? 'var(--text-dim)' : 'var(--text)' }}>{a.label_it}</span>
-                    <span className="text-xs font-bold" style={{ color: done ? 'var(--text-dim)' : 'var(--gold)' }}>{done ? 'GIÀ POTENZIATO' : `${a.base_cost} GC`}</span>
+                    <span className="text-xs font-bold" style={{ color: done ? 'var(--text-dim)' : 'var(--gold)' }}>{done ? 'GIÀ POTENZIATO' : a.is_badge_upgrade ? 'da 10 GC' : `${a.base_cost} GC${isPremiumAttribute(a.attribute_key) ? ' · premium' : ''}`}</span>
                   </button>
                 )
               })}
@@ -311,36 +364,45 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
           </section>
         )}
 
-        {/* 3. Valore */}
+        {/* 3. Valore / cartellino */}
         {selected && attr && (
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold tracking-wide">3. {isBadge ? 'Nome del cartellino' : 'Valore attuale'}</h2>
+            <h2 className="font-display text-base font-bold tracking-wide">3. {isBadge ? 'Cartellino' : 'Valore attuale'}</h2>
             {isBadge ? (
-              <>
-                <input
-                  placeholder="Es. Set and Fire"
-                  value={badgeName}
-                  onChange={e => setBadgeName(e.target.value)}
-                  className="w-full rounded-lg px-3 py-2 text-sm"
-                  style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}
-                />
-                <p className="text-xs" style={{ color: 'var(--text-dim)' }}>Bronzo → Argento: costo fisso 10 GC.</p>
-              </>
+              <BadgeStep
+                heightKnown={heightInches !== null}
+                available={availableBadges.map(b => b.name)}
+                badgeName={badgeName}
+                setBadgeName={n => { setBadgeName(n); setBadgeTier(''); setDeclared({}) }}
+                badgeTier={badgeTier}
+                setBadgeTier={t => { setBadgeTier(t); setDeclared({}) }}
+                evaluation={badgeEval}
+                alreadyBought={badgeAlreadyBought}
+                required={badgeRequired}
+                declared={declared}
+                setDeclared={setDeclared}
+                declarationError={badgeDeclaration && !badgeDeclaration.ok ? badgeDeclaration.error : null}
+              />
             ) : (
               <>
-                <p className="text-xs" style={{ color: 'var(--text-sec)' }}>Scrivi il valore attuale che vedi sulla play. L&apos;upgrade è sempre +1.</p>
+                <p className="text-xs" style={{ color: 'var(--text-sec)' }}>
+                  Scrivi il valore attuale che vedi sulla play. Il guadagno dipende dal valore: +3 fino a 59, +2 da 60 a 74, +1 da 75
+                  {attr && isPremiumAttribute(attr.attribute_key) ? ' (attributo premium: massimo +2)' : ''}.
+                </p>
                 <div className="flex items-center gap-3">
                   <input
                     type="number"
                     min={0}
-                    max={98}
+                    max={99}
                     value={fromValue}
                     onChange={e => setFromValue(e.target.value === '' ? '' : Number(e.target.value))}
                     placeholder="Valore attuale"
                     className="w-28 rounded-lg px-3 py-2 text-sm font-bold"
                     style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}
                   />
-                  <span className="text-sm" style={{ color: 'var(--text-sec)' }}>→ {fromValue === '' ? '—' : Number(fromValue) + 1}</span>
+                  <span className="text-sm" style={{ color: 'var(--text-sec)' }}>
+                    → {fromValue === '' || gain === null ? '—' : `${Number(fromValue) + gain} (+${gain})`}
+                  </span>
                 </div>
               </>
             )}
@@ -354,7 +416,7 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
           <div className="flex-1 min-w-0 text-sm">
             {selected && attr ? (
               <>
-                <div className="truncate font-semibold">{selected.name} · {attr.label_it}{!isBadge && fromValue !== '' ? ` ${fromValue}→${Number(fromValue) + 1}` : ''}</div>
+                <div className="truncate font-semibold">{selected.name} · {attr.label_it}{!isBadge && fromValue !== '' && gain ? ` ${fromValue}→${Number(fromValue) + gain}` : ''}{isBadge && badgeEval?.ok ? ` · ${badgeName} → ${badgeEval.toTier}` : ''}</div>
                 <div className="text-xs" style={{ color: 'var(--text-sec)' }}>
                   Costo <span className="font-bold" style={{ color: canAfford ? 'var(--gold)' : '#f87171' }}>{previewCost ?? '—'} GC</span>
                   {' · '}saldo dopo {previewCost !== null ? roster.balance - previewCost : roster.balance} GC
@@ -377,6 +439,75 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
           <div className="max-w-3xl mx-auto text-xs mt-2" style={{ color: '#f87171' }}>GC insufficienti: ti servono {previewCost} GC.</div>
         )}
       </div>
+    </div>
+  )
+}
+
+interface BadgeStepProps {
+  heightKnown: boolean
+  available: string[]
+  badgeName: string
+  setBadgeName: (n: string) => void
+  badgeTier: '' | 'none' | BadgeTier
+  setBadgeTier: (t: '' | 'none' | BadgeTier) => void
+  evaluation: ReturnType<typeof evaluateBadgePurchase> | null
+  alreadyBought: boolean
+  required: { attribute: string; key: string; min: number | null }[]
+  declared: Record<string, number | ''>
+  setDeclared: (d: Record<string, number | ''>) => void
+  declarationError: string | null
+}
+
+const fieldStyle = { background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }
+
+// Cartellini NBA 2K27: catalogo filtrato per altezza, livello attuale dichiarato dal GM,
+// attributi dichiarati a mano (gli admin li controllano).
+function BadgeStep(p: BadgeStepProps) {
+  if (!p.heightKnown) {
+    return <p className="text-sm" style={{ color: '#f87171' }}>Questo giocatore non ha l&apos;altezza: chiedi a un admin di inserirla prima di comprare cartellini.</p>
+  }
+  return (
+    <div className="space-y-3">
+      <select value={p.badgeName} onChange={e => p.setBadgeName(e.target.value)} className="w-full rounded-lg px-3 py-2 text-sm" style={fieldStyle}>
+        <option value="">Scegli il cartellino…</option>
+        {p.available.map(n => <option key={n} value={n}>{n}</option>)}
+      </select>
+      {p.badgeName && (
+        <select value={p.badgeTier} onChange={e => p.setBadgeTier(e.target.value as '' | 'none' | BadgeTier)} className="w-full rounded-lg px-3 py-2 text-sm" style={fieldStyle}>
+          <option value="">Livello attuale sulla play…</option>
+          <option value="none">Non ce l&apos;ha (sblocco a Bronzo)</option>
+          {BADGE_TIERS_2K27.filter(t => t !== 'Hall of Fame').map(t => <option key={t} value={t}>{t}</option>)}
+          <option value="Hall of Fame">Hall of Fame</option>
+        </select>
+      )}
+      {p.alreadyBought && <p className="text-xs" style={{ color: '#f87171' }}>Hai già potenziato questo cartellino questa stagione.</p>}
+      {p.evaluation && !p.evaluation.ok && <p className="text-xs" style={{ color: '#f87171' }}>{p.evaluation.error}</p>}
+      {p.evaluation?.ok && (
+        <>
+          <p className="text-xs" style={{ color: 'var(--text-sec)' }}>
+            {p.evaluation.fromTier ?? 'Sblocco'} → <strong>{p.evaluation.toTier}</strong> · {p.evaluation.cost} GC
+          </p>
+          <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
+            Scrivi gli attributi attuali richiesti per {p.evaluation.toTier}. Li controllano gli admin.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {p.required.map(r => (
+              <label key={r.key} className="text-xs" style={{ color: 'var(--text-sec)' }}>
+                {r.attribute} (min {r.min})
+                <input
+                  type="number" min={0} max={99}
+                  value={p.declared[r.key] ?? ''}
+                  onChange={e => p.setDeclared({ ...p.declared, [r.key]: e.target.value === '' ? '' : Number(e.target.value) })}
+                  className="block w-24 mt-1 rounded-lg px-3 py-2 text-sm font-bold" style={fieldStyle}
+                />
+              </label>
+            ))}
+          </div>
+          {p.declarationError && Object.values(p.declared).some(v => v !== '') && (
+            <p className="text-xs" style={{ color: '#f87171' }}>{p.declarationError}</p>
+          )}
+        </>
+      )}
     </div>
   )
 }

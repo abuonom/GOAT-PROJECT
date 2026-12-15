@@ -224,7 +224,7 @@ un Hall of Fame equivalgono a un'intera stagione.
 3. Test con un GM e rilascio.
 
 I requisiti dei 53 cartellini sono già salvati nel progetto, nel file
-docs/data/badge-requirements-2k27.json.
+lib/gm-shop/badge-requirements-2k27.json.
 
 
 

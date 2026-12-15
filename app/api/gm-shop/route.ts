@@ -1,8 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
-import { purchaseUpgrade } from '@/lib/league/gm-shop'
 
 // GET /api/gm-shop?type=catalog|context
+// Gli acquisti passano solo da POST /api/gm-roster.
 export async function GET(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -83,23 +83,4 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({ error: 'type richiesto' }, { status: 400 })
-}
-
-// POST /api/gm-shop — purchase an upgrade
-export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Non autenticato' }, { status: 401 })
-
-  const body = await req.json()
-  const { playerSlug, attributeKey, currentValue, badgeName } = body
-
-  if (!playerSlug || !attributeKey) {
-    return NextResponse.json({ error: 'playerSlug e attributeKey obbligatori' }, { status: 400 })
-  }
-
-  const result = await purchaseUpgrade({ playerSlug, attributeKey, currentValue, badgeName })
-
-  if (result.error) return NextResponse.json({ error: result.error }, { status: 400 })
-  return NextResponse.json({ ok: true, gcCost: result.gcCost })
 }

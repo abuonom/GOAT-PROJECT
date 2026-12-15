@@ -48,6 +48,9 @@ export function calculateGain(currentValue: number, isPremium: boolean): number 
 export const BADGE_TIERS_2K27 = ['Bronze', 'Silver', 'Gold', 'Hall of Fame'] as const
 export type BadgeTier = (typeof BADGE_TIERS_2K27)[number]
 
+/** Voce del listino (gm_shop_attributes) usata per tutti gli acquisti di cartellini. */
+export const BADGE_ATTRIBUTE_KEY = 'badge_bronze_silver'
+
 /** Costo per sbloccare un cartellino nuovo (livello Bronzo). */
 export const BADGE_UNLOCK_COST = 10
 

@@ -49,8 +49,9 @@ saved_players         — LEGACY, superseded da roster_memberships
 | UNIQUE(season_id, user_id) | league_members | 1 franchigia per GM per stagione |
 | UNIQUE(season_id, franchise_id) | league_members | 1 GM per franchigia per stagione |
 | UNIQUE INDEX WHERE status != 'released' | roster_memberships | 1 proprietario per giocatore per stagione |
-| UNIQUE(season_id, user_id, player_slug, attribute_key) | gm_shop_upgrades | 1 upgrade per attributo per giocatore per stagione |
-| TRIGGER enforce_upgrade_limit | gm_shop_upgrades | Max 3 upgrade per giocatore per stagione |
+| UNIQUE INDEX (season_id, user_id, player_slug, attribute_key, COALESCE(badge_name,'')) | gm_shop_upgrades | 1 upgrade per attributo (o cartellino) per giocatore per stagione |
+| TRIGGER enforce_upgrade_limit | gm_shop_upgrades | Max 2 upgrade per giocatore per stagione |
+| CHECK gm_shop_upgrades_value_range | gm_shop_upgrades | Guadagno tra +1 e +3, valori 0–99 |
 | TRIGGER check_gc_balance | gm_credit_ledger | GC non possono diventare negativi |
 | CHECK carryover_max_five | gm_credit_ledger | Carry-over max 5 GC |
 
@@ -66,6 +67,8 @@ saved_players         — LEGACY, superseded da roster_memberships
 007 → audit_log
 008 → rls_existing_tables
 009 → season_transition
+…
+038 → gm_shop_rework (guadagno per fascia, 2 upgrade, cartellini 2K27; cartella `supabase/migrations/` ricreata)
 ```
 
 Ogni migration dipende dalla precedente. Applicarle in ordine.
