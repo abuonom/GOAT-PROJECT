@@ -87,7 +87,7 @@ Nessuna maggiorazione progressiva.
 ## Regole business
 
 1. **Max 2 upgrade per giocatore per stagione** — enforced da trigger DB (`check_upgrade_limit`)
-2. **Ogni attributo (o cartellino): max 1 volta per stagione** per giocatore — enforced da UNIQUE INDEX `gm_shop_upgrades_once_per_season` (season, user, player, attribute_key, badge_name)
+2. **Ogni attributo: max 1 volta per stagione** per giocatore. Un cartellino può salire di più livelli nella stessa stagione (es. Bronze poi Silver), ma ogni livello è un upgrade a sé — enforced da UNIQUE INDEX `gm_shop_upgrades_once_per_season` (season, user, player, attribute_key, badge_name, badge_tier)
 3. **Ogni acquisto di cartellino** (sblocco o livello) = 1 upgrade (conta nel conteggio 2/2)
 4. **GC non possono essere negativi** — enforced da trigger `check_gc_balance`
 5. **Carry-over massimo 5 GC** a fine stagione — enforced da `transition_season()` RPC
@@ -116,7 +116,7 @@ Formula bilancio: `GC disponibili = GC_maturati + GC_carry_over - GC_spesi + GC_
 ```
 lib/gm-shop/rules.ts, badges.ts → regole (guadagno, prezzi cartellini, altezza); il server le riapplica
    ↕
-app/api/gm-roster/      → POST acquisto (validazione + transazione con rollback manuale)
+app/api/gm-roster/      → POST acquisto: valida e chiama la RPC atomica gm_shop_purchase
    ↕
 Supabase DB             → constraint, trigger, RPC (fonte di verità)
 ```
@@ -143,4 +143,11 @@ NON duplicare le regole fuori da questi tre livelli.
 COMMIT
 ```
 
-Se uno step fallisce: ROLLBACK completo, nessun dato modificato.
+L'acquisto (saldo, limite 2, transazione, upgrade, addebito) e l'annullamento admin con rimborso sono funzioni SQL atomiche
+(`gm_shop_purchase`, `gm_shop_cancel_transaction`, migration 039): un blocco per GM e stagione evita doppi acquisti paralleli,
+e un rimborso per transazione evita i doppi rimborsi. Se uno step fallisce: ROLLBACK completo, nessun dato modificato.
+
+## Altezza e peso
+
+L'altezza decide il livello massimo dei cartellini. Si inserisce alla creazione di un rookie; dopo la modifica solo un admin,
+da Dashboard → ALTEZZA E PESO (`/admin/physical`, API `/api/admin/player-physical`).

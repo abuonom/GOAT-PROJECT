@@ -61,50 +61,30 @@ export async function DELETE(req: NextRequest) {
 
   const admin = createAdminClient()
 
-  // Find transactions to cancel and calculate refund
+  // Transazioni da annullare
   let txQuery = admin
     .from('gm_shop_transactions')
-    .select('id, gc_cost')
+    .select('id, player_slug')
     .eq('user_id', userId)
     .eq('season_id', seasonId)
     .is('cancelled_at', null)
   if (playerSlug) txQuery = txQuery.eq('player_slug', playerSlug)
-  const { data: txsToCancel } = await txQuery
+  const { data: txsToCancel, error: listErr } = await txQuery
+  if (listErr) return NextResponse.json({ error: listErr.message }, { status: 500 })
 
-  const totalRefund = (txsToCancel ?? []).reduce((s: number, t: { gc_cost: number }) => s + t.gc_cost, 0)
-
-  // Delete upgrades
-  let upgradesQuery = admin
-    .from('gm_shop_upgrades')
-    .delete()
-    .eq('user_id', userId)
-    .eq('season_id', seasonId)
-  if (playerSlug) upgradesQuery = upgradesQuery.eq('player_slug', playerSlug)
-  const { error: upErr } = await upgradesQuery
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 })
-
-  // Mark transactions as cancelled
-  if ((txsToCancel ?? []).length > 0) {
-    const txIds = (txsToCancel ?? []).map((t: { id: string }) => t.id)
-    await admin
-      .from('gm_shop_transactions')
-      .update({ cancelled_at: new Date().toISOString(), cancelled_by: adminUser.id })
-      .in('id', txIds)
-  }
-
-  // Refund GC
-  if (totalRefund > 0) {
-    const { error: ledgerErr } = await admin.from('gm_credit_ledger').insert({
-      season_id: seasonId,
-      user_id: userId,
-      amount: totalRefund,
-      type: 'adjustment',
-      note: playerSlug
-        ? `Rimborso upgrade rimossi: ${playerSlug.replace(/-/g, ' ')} (admin)`
-        : 'Rimborso upgrade rimossi (admin)',
-      created_by: adminUser.id,
+  // Ogni annullamento è atomico (upgrade tolto + rimborso + transazione annullata): niente doppi rimborsi
+  let totalRefund = 0
+  for (const tx of (txsToCancel ?? []) as { id: string; player_slug: string }[]) {
+    const { data: refunded, error } = await admin.rpc('gm_shop_cancel_transaction', {
+      p_tx_id: tx.id,
+      p_admin_id: adminUser.id,
+      p_note: `Rimborso upgrade rimossi: ${tx.player_slug.replace(/-/g, ' ')} (admin)`,
     })
-    if (ledgerErr) return NextResponse.json({ error: ledgerErr.message }, { status: 500 })
+    if (error) {
+      console.error('gm_shop_cancel_transaction failed', error)
+      return NextResponse.json({ error: 'Annullamento non riuscito', refundedSoFar: totalRefund }, { status: 500 })
+    }
+    totalRefund += refunded ?? 0
   }
 
   return NextResponse.json({ ok: true, refunded: totalRefund })

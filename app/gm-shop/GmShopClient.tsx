@@ -16,7 +16,7 @@ interface RosterEntry {
   positions: string[]
   height: string | null
   upgradeCount: number
-  upgrades: { attribute_key: string; old_value: number | null; new_value: number | null; gc_cost: number; badge_name: string | null }[]
+  upgrades: { attribute_key: string; old_value: number | null; new_value: number | null; gc_cost: number; badge_name: string | null; badge_tier: string | null }[]
 }
 
 interface RosterResponse {
@@ -167,7 +167,7 @@ export default function GmShopClient({ isSuperAdmin }: Props) {
     () => new Set((selected?.upgrades ?? []).filter(u => !u.badge_name).map(u => u.attribute_key)),
     [selected]
   )
-  const badgeAlreadyBought = !!badgeName && !!selected?.upgrades.some(u => u.badge_name?.toLowerCase() === badgeName.toLowerCase())
+  const badgeAlreadyBought = !!badgeEval?.ok && !!selected?.upgrades.some(u => u.badge_name?.toLowerCase() === badgeName.toLowerCase() && u.badge_tier === badgeEval.toTier)
   const remaining = selected ? GM_SHOP_RULES.MAX_UPGRADES_PER_PLAYER_PER_SEASON - selected.upgradeCount : 0
 
   const visibleAttrs = useMemo(() => catalog.filter(a => a.category === attrTab), [catalog, attrTab])
@@ -480,7 +480,7 @@ function BadgeStep(p: BadgeStepProps) {
           <option value="Hall of Fame">Hall of Fame</option>
         </select>
       )}
-      {p.alreadyBought && <p className="text-xs" style={{ color: '#f87171' }}>Hai già potenziato questo cartellino questa stagione.</p>}
+      {p.alreadyBought && <p className="text-xs" style={{ color: '#f87171' }}>Hai già comprato questo livello del cartellino questa stagione.</p>}
       {p.evaluation && !p.evaluation.ok && <p className="text-xs" style={{ color: '#f87171' }}>{p.evaluation.error}</p>}
       {p.evaluation?.ok && (
         <>

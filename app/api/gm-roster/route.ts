@@ -58,7 +58,7 @@ export async function GET() {
 
   const { data: upgrades } = await admin
     .from('gm_shop_upgrades')
-    .select('player_slug, attribute_key, old_value, new_value, gc_cost, badge_name')
+    .select('player_slug, attribute_key, old_value, new_value, gc_cost, badge_name, badge_tier')
     .eq('season_id', ctx.seasonId)
     .eq('user_id', ctx.userId)
 
@@ -150,72 +150,38 @@ export async function POST(req: NextRequest) {
   if ('error' in purchase) return NextResponse.json({ error: purchase.error }, { status: 400 })
 
   const { gcCost } = purchase
-  const { data: balance } = await supabase.rpc('get_gc_balance', {
+
+  // Saldo, limite e scritture avvengono in un'unica transazione DB (blocco per GM e stagione)
+  const { data: txId, error: buyErr } = await admin.rpc('gm_shop_purchase', {
     p_user_id: ctx.userId,
     p_season_id: ctx.seasonId,
+    p_franchise_id: ctx.franchiseId,
+    p_player_slug: playerSlug,
+    p_attribute_key: attributeKey,
+    p_old_value: purchase.oldValue,
+    p_new_value: purchase.newValue,
+    p_gc_cost: gcCost,
+    p_badge_name: purchase.badgeName,
+    p_old_tier: purchase.oldTier,
+    p_new_tier: purchase.newTier,
+    p_declared: purchase.declared,
+    p_note: purchase.note(playerSlug),
   })
-  if ((balance ?? 0) < gcCost) {
-    return NextResponse.json({ error: `GC insufficienti: hai ${balance ?? 0} GC, servono ${gcCost} GC` }, { status: 400 })
-  }
-
-  const { data: tx, error: txErr } = await admin
-    .from('gm_shop_transactions')
-    .insert({
-      season_id: ctx.seasonId,
-      user_id: ctx.userId,
-      franchise_id: ctx.franchiseId,
-      player_slug: playerSlug,
-      attribute_key: attributeKey,
-      old_value: purchase.oldValue,
-      new_value: purchase.newValue,
-      gc_cost: gcCost,
-      badge_name: purchase.badgeName,
-      old_tier: purchase.oldTier,
-      new_tier: purchase.newTier,
-      declared_attributes: purchase.declared,
-    })
-    .select('id')
-    .single()
-  if (txErr) return NextResponse.json({ error: txErr.message }, { status: 400 })
-
-  const { error: upErr } = await admin.from('gm_shop_upgrades').insert({
-    transaction_id: tx.id,
-    season_id: ctx.seasonId,
-    user_id: ctx.userId,
-    player_slug: playerSlug,
-    attribute_key: attributeKey,
-    old_value: purchase.oldValue,
-    new_value: purchase.newValue,
-    gc_cost: gcCost,
-    badge_name: purchase.badgeName,
-  })
-  if (upErr) {
-    await admin.from('gm_shop_transactions').delete().eq('id', tx.id)
-    if (upErr.message.includes('2/2') || upErr.message.includes('Limite')) {
+  if (buyErr) {
+    if (buyErr.message.includes('GC insufficienti')) {
+      return NextResponse.json({ error: buyErr.message }, { status: 400 })
+    }
+    if (buyErr.message.includes('Limite')) {
       return NextResponse.json({ error: `Limite raggiunto: questo giocatore ha già ${GM_SHOP_RULES.MAX_UPGRADES_PER_PLAYER_PER_SEASON} upgrade questa stagione` }, { status: 400 })
     }
-    if (upErr.code === '23505') {
-      return NextResponse.json({ error: isBadge ? 'Cartellino già potenziato questa stagione' : 'Attributo già potenziato questa stagione' }, { status: 400 })
+    if (buyErr.code === '23505') {
+      return NextResponse.json({ error: isBadge ? 'Cartellino già potenziato a questo livello' : 'Attributo già potenziato questa stagione' }, { status: 400 })
     }
-    return NextResponse.json({ error: upErr.message }, { status: 400 })
+    console.error('gm_shop_purchase failed', buyErr)
+    return NextResponse.json({ error: 'Acquisto non riuscito, riprova' }, { status: 500 })
   }
 
-  const { error: ledgerErr } = await admin.from('gm_credit_ledger').insert({
-    season_id: ctx.seasonId,
-    user_id: ctx.userId,
-    amount: -gcCost,
-    type: 'spent',
-    reference_id: tx.id,
-    note: purchase.note(playerSlug),
-    created_by: ctx.userId,
-  })
-  if (ledgerErr) {
-    await admin.from('gm_shop_upgrades').delete().eq('transaction_id', tx.id)
-    await admin.from('gm_shop_transactions').delete().eq('id', tx.id)
-    return NextResponse.json({ error: ledgerErr.message }, { status: 400 })
-  }
-
-  return NextResponse.json({ ok: true, gcCost, oldValue: purchase.oldValue, newValue: purchase.newValue, newTier: purchase.newTier })
+  return NextResponse.json({ ok: true, gcCost, txId, oldValue: purchase.oldValue, newValue: purchase.newValue, newTier: purchase.newTier })
 }
 
 type AdminClient = ReturnType<typeof createAdminClient>

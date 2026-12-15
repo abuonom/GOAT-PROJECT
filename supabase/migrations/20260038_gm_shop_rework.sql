@@ -52,15 +52,22 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 5. Cartellini: più cartellini diversi per giocatore --------------------------
+-- 5. Cartellini: più cartellini, e più livelli dello stesso cartellino, nella stessa stagione --
 -- Prima UNIQUE(season, user, player, attribute_key) permetteva un solo cartellino a stagione
--- (tutti usano la stessa attribute_key). Ora l'unicità include il nome del cartellino.
+-- (tutti usano la stessa attribute_key). Ora l'unicità include nome e livello di arrivo:
+-- Bronze poi Silver dello stesso cartellino si può, ma ogni passo conta come 1 upgrade (limite 2).
 ALTER TABLE gm_shop_upgrades ADD COLUMN IF NOT EXISTS badge_name text;
+ALTER TABLE gm_shop_upgrades ADD COLUMN IF NOT EXISTS badge_tier text;
 
 UPDATE gm_shop_upgrades u
 SET badge_name = t.badge_name
 FROM gm_shop_transactions t
 WHERE t.id = u.transaction_id AND t.badge_name IS NOT NULL AND u.badge_name IS NULL;
+
+UPDATE gm_shop_upgrades u
+SET badge_tier = t.new_tier
+FROM gm_shop_transactions t
+WHERE t.id = u.transaction_id AND t.badge_name IS NOT NULL AND u.badge_tier IS NULL;
 
 DO $$
 DECLARE
@@ -78,7 +85,7 @@ BEGIN
 END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS gm_shop_upgrades_once_per_season
-  ON gm_shop_upgrades (season_id, user_id, player_slug, attribute_key, COALESCE(badge_name, ''));
+  ON gm_shop_upgrades (season_id, user_id, player_slug, attribute_key, COALESCE(badge_name, ''), COALESCE(badge_tier, ''));
 
 -- 6. Transazioni: attributi dichiarati dal GM per i cartellini (controllo admin) ----
 ALTER TABLE gm_shop_transactions

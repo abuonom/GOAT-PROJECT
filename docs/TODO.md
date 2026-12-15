@@ -24,8 +24,8 @@ Lista di task da affrontare uno alla volta.
 ## 4. GM Shop — revisione
 
 - [x] Revisione del GM Shop: guadagno per fascia, attributi premium, 2 upgrade a stagione, cartellini 2K27 (vedi `docs/gm-shop.md`)
-- [ ] Applicare la migration `supabase/migrations/20260038_gm_shop_rework.sql` sul DB e verificare a campione i requisiti cartellini in gioco
-- [ ] Aggiungere altezza/peso ai 5 giocatori senza dati e decidere i cartellini 2K26 non più presenti
+- [ ] Applicare sul DB, in ordine, `20260038_gm_shop_rework.sql` e `20260039_gm_shop_atomic.sql` PRIMA del deploy e verificare a campione i requisiti cartellini in gioco
+- [ ] Inserire altezza/peso ai giocatori che ne sono senza (Dashboard → Altezza e peso) e decidere i cartellini 2K26 non più presenti
 - Documentazione esistente: `docs/gm-shop.md`
 
 ## 5. Performance (in corso)
