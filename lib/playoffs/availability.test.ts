@@ -1,30 +1,35 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
-  availabilityKey,
+  buildSavePayload,
   clearAvailability,
   commonWindows,
-  confirmDay,
   dayLabel,
+  daysBetween,
+  decodeHours,
   emptyAvailability,
+  encodeHours,
   fillEvenings,
   formatWindow,
-  isRoundOver,
+  isValidHoursText,
+  isWindowOver,
   lockConfirmedDays,
-  mergeConfirmed,
   normalizeAvailability,
   normalizeConfirmed,
-  omitSeriesKeys,
-  roundReport,
   seriesReport,
+  seriesWindow,
+  todayInRome,
   toggleHour,
   weightedScore,
 } from './availability'
 import { HOUR_WEIGHTS } from './config'
-import type { Availability, PlayoffState, Round, Series } from './types'
+import type { Availability, Round, Series } from './types'
 
-const ROUND: Round = { id: 'r1', name: 'Primo turno', durationDays: 2, startDate: '2026-12-14' }
-const SERIES: Series = { id: 's1', roundId: 'r1', franchiseA: 'Boston Celtics', franchiseB: 'Miami Heat', bestOf: 5, played: false }
+const ROUND: Round = { id: 'r1', name: 'Primo turno', kind: 'playoff', sortOrder: 0, durationDays: 2, startDate: '2026-12-14' }
+const SERIES: Series = {
+  id: 's1', roundId: 'r1', franchiseAId: 'fa', franchiseBId: 'fb', franchiseA: 'Boston Celtics', franchiseB: 'Miami Heat',
+  bestOf: 5, played: false, startDate: null,
+}
 
 function withHours(days: number, hoursByDay: Record<number, number[]>): Availability {
   return Object.entries(hoursByDay).reduce(
@@ -127,40 +132,6 @@ describe('seriesReport', () => {
   })
 })
 
-describe('roundReport', () => {
-  const state: PlayoffState = {
-    rounds: [ROUND],
-    series: [
-      SERIES,
-      { ...SERIES, id: 's2', franchiseA: 'Denver Nuggets', franchiseB: 'Phoenix Suns' },
-      { ...SERIES, id: 's3', franchiseA: 'New York Knicks', franchiseB: 'Milwaukee Bucks', played: true },
-      { ...SERIES, id: 's4', roundId: 'altro-turno' },
-    ],
-    availability: {
-      [availabilityKey('s1', 'A')]: withHours(2, { 0: [20, 21] }),
-      [availabilityKey('s1', 'B')]: withHours(2, { 0: [20, 21] }),
-      [availabilityKey('s2', 'A')]: withHours(2, { 0: [20] }),
-    },
-    confirmed: {},
-  }
-
-  it('esclude le serie già giocate e quelle di altri turni', () => {
-    const ids = roundReport(state, 'r1').map(r => r.series.id)
-    expect(ids).toEqual(expect.arrayContaining(['s1', 's2']))
-    expect(ids).not.toContain('s3')
-    expect(ids).not.toContain('s4')
-  })
-
-  it('mette per prime le serie senza slot in comune', () => {
-    const ids = roundReport(state, 'r1').map(r => r.series.id)
-    expect(ids).toEqual(['s2', 's1'])
-  })
-
-  it('restituisce una lista vuota per un turno inesistente', () => {
-    expect(roundReport(state, 'nope')).toEqual([])
-  })
-})
-
 describe('conferma giornaliera (nessuno vede gli orari dell\'altro prima)', () => {
   // Entrambi liberi la sera di entrambi i giorni
   const both = withHours(2, { 0: [20, 21], 1: [20, 21] })
@@ -207,22 +178,9 @@ describe('conferma giornaliera (nessuno vede gli orari dell\'altro prima)', () =
     expect(result[1][20]).toBe(true)
   })
 
-  it('normalizeConfirmed e confirmDay non modificano l\'originale', () => {
-    const flags = normalizeConfirmed(undefined, 3)
-    expect(flags).toEqual([false, false, false])
-    const next = confirmDay(flags, 1)
-    expect(flags[1]).toBe(false)
-    expect(next).toEqual([false, true, false])
-  })
-
-  it('una conferma non si può togliere: mergeConfirmed non disattiva mai un giorno', () => {
-    expect(mergeConfirmed([true, false, true], [false, false, false])).toEqual([true, false, true])
-    expect(mergeConfirmed([true, false, true], [false, true, false])).toEqual([true, true, true])
-  })
-
-  it('omitSeriesKeys toglie le voci della serie indicata', () => {
-    const record = { [availabilityKey('s1', 'A')]: 1, [availabilityKey('s1', 'B')]: 2, [availabilityKey('s2', 'A')]: 3 }
-    expect(omitSeriesKeys(record, new Set(['s1']))).toEqual({ [availabilityKey('s2', 'A')]: 3 })
+  it('normalizeConfirmed porta le conferme alla lunghezza della finestra', () => {
+    expect(normalizeConfirmed(undefined, 3)).toEqual([false, false, false])
+    expect(normalizeConfirmed([true], 2)).toEqual([true, false])
   })
 })
 
@@ -262,9 +220,68 @@ describe('date', () => {
     expect(formatWindow('2026-12-14', { day: 1, startHour: 20, endHour: 23, weight: 9 })).toBe('Mar 15/12 20:00-23:00')
   })
 
-  it('isRoundOver è vero dal giorno dopo l\'ultimo del turno', () => {
-    // Turno di 2 giorni dal 14: giorni 14 e 15, concluso dal 16.
-    expect(isRoundOver(ROUND, '2026-12-15')).toBe(false)
-    expect(isRoundOver(ROUND, '2026-12-16')).toBe(true)
+  it('isWindowOver è vero dal giorno dopo ultimo giorno della finestra', () => {
+    // Finestra di 2 giorni dal 14: giorni 14 e 15, conclusa dal 16.
+    expect(isWindowOver('2026-12-14', 2, '2026-12-15')).toBe(false)
+    expect(isWindowOver('2026-12-14', 2, '2026-12-16')).toBe(true)
+  })
+
+  it('daysBetween conta i giorni di calendario a cavallo di anno', () => {
+    expect(daysBetween('2026-12-31', '2027-01-04')).toBe(4)
+    expect(daysBetween('2027-01-04', '2026-12-31')).toBe(-4)
+  })
+})
+
+describe('todayInRome', () => {
+  it('usa il giorno di calendario italiano, non quello UTC', () => {
+    // 23:30 UTC del 31/12 sono già le 00:30 del 1/1 in Italia (CET, UTC+1).
+    expect(todayInRome(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01')
+    expect(todayInRome(new Date('2026-12-31T22:30:00Z'))).toBe('2026-12-31')
+  })
+})
+
+describe('seriesWindow (chi si qualifica può giocare subito)', () => {
+  const cupRound = { startDate: '2026-12-31', durationDays: 4 }
+
+  it('senza inizio anticipato dura quanto il turno', () => {
+    expect(seriesWindow(cupRound, { startDate: null })).toEqual({ startDate: '2026-12-31', days: 4 })
+  })
+
+  it('con inizio anticipato finisce comunque con il turno', () => {
+    expect(seriesWindow(cupRound, { startDate: '2027-01-02' })).toEqual({ startDate: '2027-01-02', days: 2 })
+  })
+
+  it('dura sempre almeno un giorno', () => {
+    expect(seriesWindow(cupRound, { startDate: '2027-02-01' }).days).toBe(1)
+  })
+})
+
+describe('codifica delle ore', () => {
+  it('encodeHours e decodeHours si invertono a vicenda', () => {
+    const hours = Array.from({ length: 24 }, (_, h) => h === 9 || h === 21)
+    const text = encodeHours(hours)
+    expect(text).toHaveLength(24)
+    expect(decodeHours(text)).toEqual(hours)
+  })
+
+  it('decodeHours tratta un valore mancante come nessuna ora libera', () => {
+    expect(decodeHours(undefined).some(Boolean)).toBe(false)
+  })
+
+  it('isValidHoursText accetta solo 24 caratteri 0/1', () => {
+    expect(isValidHoursText('0'.repeat(24))).toBe(true)
+    expect(isValidHoursText('0'.repeat(23))).toBe(false)
+    expect(isValidHoursText('2'.repeat(24))).toBe(false)
+    expect(isValidHoursText(123)).toBe(false)
+  })
+})
+
+describe('buildSavePayload', () => {
+  it('non rimanda i giorni già confermati e conferma solo quelli richiesti', () => {
+    const draft = withHours(3, { 0: [20], 1: [20], 2: [21] })
+    const payload = buildSavePayload(draft, [true, false, false], new Set([2]))
+    expect(payload.map(p => p.day)).toEqual([1, 2])
+    expect(payload.map(p => p.confirm)).toEqual([false, true])
+    expect(payload[1].hours[21]).toBe('1')
   })
 })

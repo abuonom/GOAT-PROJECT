@@ -1,23 +1,12 @@
 'use client'
 
 import TeamLogo from '@/components/TeamLogo'
-import { formatWindow, roundReport } from '@/lib/playoffs/availability'
-import { updatePlayoffState } from '@/lib/playoffs/store'
-import type { PlayoffState, Round, SeriesReport, Side } from '@/lib/playoffs/types'
+import { formatWindow } from '@/lib/playoffs/availability'
+import type { Round, SeriesView, Side } from '@/lib/playoffs/types'
 
 interface Props {
-  state: PlayoffState
   round: Round
-  /** True se il turno è finito (data reale oppure simulazione). */
-  over: boolean
-}
-
-function markPlayed(seriesId: string) {
-  updatePlayoffState(s => ({ ...s, series: s.series.map(x => (x.id === seriesId ? { ...x, played: true } : x)) }))
-}
-
-function shownWindows(over: boolean, report: SeriesReport) {
-  return over ? report.windows : report.revealedWindows
+  views: SeriesView[]
 }
 
 function verdict(mostAvailable: Side | 'tie', nameA: string, nameB: string, noInputA: boolean, noInputB: boolean): string {
@@ -28,37 +17,39 @@ function verdict(mostAvailable: Side | 'tie', nameA: string, nameB: string, noIn
   return `Più disponibile: ${mostAvailable === 'A' ? nameA : nameB}.`
 }
 
-export default function RoundReport({ state, round, over }: Props) {
-  const rows = roundReport(state, round.id)
-  const playedCount = state.series.filter(s => s.roundId === round.id && s.played).length
+/**
+ * Resoconto di fine turno: solo le serie non ancora giocate la cui finestra è conclusa. Prima di quel momento
+ * il server non manda nessun punteggio, quindi non si può risalire alle ore dell'altro GM.
+ */
+export default function RoundReport({ round, views }: Props) {
+  const pending = views
+    .filter(v => v.series.roundId === round.id && !v.series.played)
+    .sort((x, y) => Number(y.over) - Number(x.over))
+  const overRows = pending.filter(v => v.over && v.result)
+  const openCount = pending.length - overRows.length
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl px-4 py-3 flex items-center justify-between gap-3"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-        <div>
-          <div className="font-display font-black tracking-wide text-sm" style={{ color: 'var(--text)' }}>{round.name}</div>
-          <div className="text-[11px]" style={{ color: 'var(--text-dim)' }}>
-            {playedCount} {playedCount === 1 ? 'serie giocata' : 'serie giocate'} · {rows.length} da giocare
-          </div>
+      <div className="rounded-xl px-4 py-3" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+        <div className="font-display font-black tracking-wide text-sm" style={{ color: 'var(--text)' }}>{round.name}</div>
+        <div className="text-[11px]" style={{ color: 'var(--text-dim)' }}>
+          {overRows.length} da giocare a finestra conclusa · {openCount} ancora in corso
         </div>
-        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full"
-          style={over
-            ? { background: 'rgba(251,146,60,0.12)', color: '#fb923c', border: '1px solid rgba(251,146,60,0.3)' }
-            : { background: 'var(--gold-bg)', color: 'var(--gold)', border: '1px solid var(--gold-dim)' }}>
-          {over ? 'TURNO CONCLUSO' : 'TURNO IN CORSO'}
-        </span>
       </div>
 
-      {rows.length === 0 ? (
+      {overRows.length === 0 ? (
         <div className="rounded-xl p-6 text-center" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-          <p className="text-sm" style={{ color: 'var(--text-dim)' }}>Tutte le serie di questo turno sono state giocate.</p>
+          <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
+            Nessuna serie da segnalare. Il resoconto compare per le serie non giocate quando la loro finestra è finita.
+          </p>
         </div>
       ) : (
-        rows.map(({ series, report }) => (
-          <div key={series.id} className="rounded-xl px-4 py-3 space-y-3"
-            style={{ background: 'var(--surface)', border: `1px solid ${shownWindows(over, report).length === 0 ? 'rgba(251,146,60,0.35)' : 'var(--border)'}` }}>
-            <div className="flex items-center justify-between gap-3">
+        overRows.map(view => {
+          const { series, result } = view
+          if (!result) return null
+          return (
+            <div key={series.id} className="rounded-xl px-4 py-3 space-y-3"
+              style={{ background: 'var(--surface)', border: `1px solid ${result.windows.length === 0 ? 'rgba(251,146,60,0.35)' : 'var(--border)'}` }}>
               <div className="flex items-center gap-2 min-w-0">
                 <TeamLogo team={series.franchiseA} size={26} />
                 <span className="text-xs font-bold" style={{ color: 'var(--text-dim)' }}>vs</span>
@@ -67,37 +58,21 @@ export default function RoundReport({ state, round, over }: Props) {
                   {series.franchiseA} - {series.franchiseB}
                 </span>
               </div>
-              <button onClick={() => markPlayed(series.id)}
-                className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg shrink-0"
-                style={{ background: 'rgba(74,222,128,0.1)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.25)' }}>
-                Segna giocata
-              </button>
-            </div>
-
-            {over ? (
-              <>
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <ScoreBox label={series.franchiseA} score={report.scoreA} highlight={report.mostAvailable === 'A'} />
-                  <ScoreBox label={series.franchiseB} score={report.scoreB} highlight={report.mostAvailable === 'B'} />
-                </div>
-                <p className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>
-                  {verdict(report.mostAvailable, series.franchiseA, series.franchiseB, report.noInputA, report.noInputB)}
-                </p>
-              </>
-            ) : (
-              <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-                I punteggi di disponibilità si vedono a turno concluso. Giorni confermati: {series.franchiseA} {report.confirmedDaysA}, {series.franchiseB} {report.confirmedDaysB}.
+              <div className="grid grid-cols-2 gap-2 text-center">
+                <ScoreBox label={series.franchiseA} score={result.scoreA} highlight={result.mostAvailable === 'A'} />
+                <ScoreBox label={series.franchiseB} score={result.scoreB} highlight={result.mostAvailable === 'B'} />
+              </div>
+              <p className="text-xs font-semibold" style={{ color: 'var(--gold)' }}>
+                {verdict(result.mostAvailable, series.franchiseA, series.franchiseB, result.noInputA, result.noInputB)}
               </p>
-            )}
-
-            {/* A turno concluso il resoconto mostra tutto; prima, solo i giorni confermati da entrambi. */}
-            <p className="text-xs" style={{ color: shownWindows(over, report).length === 0 ? '#fb923c' : 'var(--text-sec)' }}>
-              {shownWindows(over, report).length === 0
-                ? 'Nessuna ora in comune.'
-                : `In comune: ${shownWindows(over, report).map(w => formatWindow(round.startDate, w)).join(' · ')}`}
-            </p>
-          </div>
-        ))
+              <p className="text-xs" style={{ color: result.windows.length === 0 ? '#fb923c' : 'var(--text-sec)' }}>
+                {result.windows.length === 0
+                  ? 'Nessuna ora in comune.'
+                  : `In comune: ${result.windows.map(w => formatWindow(view.windowStart, w)).join(' · ')}`}
+              </p>
+            </div>
+          )
+        })
       )}
     </div>
   )

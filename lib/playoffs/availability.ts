@@ -1,15 +1,14 @@
-import { HOUR_WEIGHTS, HOURS_PER_DAY } from './config'
-import type { Availability, CommonWindow, PlayoffState, Round, Series, SeriesReport, Side } from './types'
+import { HOUR_WEIGHTS, HOURS_PER_DAY, MAX_ROUND_DAYS } from './config'
 
-export function availabilityKey(seriesId: string, side: Side): string {
-  return `${seriesId}:${side}`
-}
+/** Il database accetta i giorni 0-13: nessuna finestra può essere più lunga. */
+const MAX_WINDOW_DAYS = MAX_ROUND_DAYS
+import type { Availability, CommonWindow, Round, Series, SeriesReport } from './types'
 
 export function emptyAvailability(days: number): Availability {
   return Array.from({ length: days }, () => Array<boolean>(HOURS_PER_DAY).fill(false))
 }
 
-/** Porta una disponibilità alla lunghezza esatta del turno (giorni mancanti vuoti, in più scartati). */
+/** Porta una disponibilità alla lunghezza esatta della finestra (giorni mancanti vuoti, in più scartati). */
 export function normalizeAvailability(avail: Availability | undefined, days: number): Availability {
   return Array.from({ length: days }, (_, day) =>
     Array.from({ length: HOURS_PER_DAY }, (_, hour) => avail?.[day]?.[hour] === true),
@@ -83,16 +82,6 @@ export function normalizeConfirmed(flags: boolean[] | undefined, days: number): 
   return Array.from({ length: days }, (_, day) => flags?.[day] === true)
 }
 
-/** Conferma un giorno. Non esiste l'operazione inversa: una disponibilità data non si cambia più. */
-export function confirmDay(flags: boolean[], day: number): boolean[] {
-  return flags.map((flag, d) => (d === day ? true : flag))
-}
-
-/** Applica una modifica alle conferme senza mai togliere un giorno già confermato. */
-export function mergeConfirmed(prev: boolean[], next: boolean[]): boolean[] {
-  return prev.map((flag, day) => flag || next[day] === true)
-}
-
 /** Giorni confermati da entrambi i GM: solo da lì gli orari in comune diventano visibili. */
 export function revealedDays(confirmedA: boolean[], confirmedB: boolean[]): boolean[] {
   return confirmedA.map((confirmed, day) => confirmed && confirmedB[day] === true)
@@ -117,14 +106,10 @@ export function summarizeWindows(windows: CommonWindow[]): { hours: number; scor
   }
 }
 
-/** Toglie da un record indicizzato per availabilityKey le voci delle serie indicate. */
-export function omitSeriesKeys<T>(record: Record<string, T>, seriesIds: ReadonlySet<string>): Record<string, T> {
-  return Object.fromEntries(Object.entries(record).filter(([key]) => !seriesIds.has(key.split(':')[0])))
-}
-
+/** `round.durationDays` è la lunghezza della finestra effettiva della serie (vedi `seriesWindow`). */
 export function seriesReport(
-  series: Series,
-  round: Round,
+  series: Pick<Series, 'id'>,
+  round: Pick<Round, 'durationDays'>,
   availA?: Availability,
   availB?: Availability,
   confirmedA?: boolean[],
@@ -159,35 +144,6 @@ export function seriesReport(
   }
 }
 
-export interface RoundSeriesReport {
-  series: Series
-  report: SeriesReport
-}
-
-/**
- * Resoconto di fine turno: solo le serie non ancora giocate.
- * Prima quelle senza nessuno slot in comune (le più urgenti), poi per punteggio in comune crescente.
- */
-export function roundReport(state: PlayoffState, roundId: string): RoundSeriesReport[] {
-  const round = state.rounds.find(r => r.id === roundId)
-  if (!round) return []
-
-  return state.series
-    .filter(s => s.roundId === roundId && !s.played)
-    .map(series => ({
-      series,
-      report: seriesReport(
-        series,
-        round,
-        state.availability[availabilityKey(series.id, 'A')],
-        state.availability[availabilityKey(series.id, 'B')],
-        state.confirmed[availabilityKey(series.id, 'A')],
-        state.confirmed[availabilityKey(series.id, 'B')],
-      ),
-    }))
-    .sort((x, y) => x.report.commonScore - y.report.commonScore)
-}
-
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab']
 
 // Mezzogiorno UTC: nessun salto di giorno con i cambi d'ora o il fuso del browser.
@@ -201,7 +157,12 @@ export function addDays(isoDate: string, days: number): string {
   return noonUtc(isoDate, days).toISOString().slice(0, 10)
 }
 
-/** Etichetta del giorno `dayIndex` di un turno che inizia a `startDate` (YYYY-MM-DD), es. "Gio 12/12". */
+/** Giorni di calendario tra due date YYYY-MM-DD (to - from). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((noonUtc(to).getTime() - noonUtc(from).getTime()) / 86_400_000)
+}
+
+/** Etichetta del giorno `dayIndex` di una finestra che inizia a `startDate` (YYYY-MM-DD), es. "Gio 12/12". */
 export function dayLabel(startDate: string, dayIndex: number): string {
   const date = noonUtc(startDate, dayIndex)
   const dd = String(date.getUTCDate()).padStart(2, '0')
@@ -214,7 +175,62 @@ export function formatWindow(startDate: string, w: CommonWindow): string {
   return `${dayLabel(startDate, w.day)} ${pad(w.startHour)}-${pad(w.endHour)}`
 }
 
-/** Il turno è concluso se `today` (YYYY-MM-DD) è oltre l'ultimo giorno. */
-export function isRoundOver(round: Round, today: string): boolean {
-  return noonUtc(today).getTime() >= noonUtc(round.startDate, round.durationDays).getTime()
+/** La finestra è conclusa se `today` (YYYY-MM-DD) è oltre l'ultimo giorno. */
+export function isWindowOver(startDate: string, days: number, today: string): boolean {
+  return daysBetween(startDate, today) >= days
+}
+
+/** Data di oggi in Italia (YYYY-MM-DD): le date dei turni sono giorni di calendario italiani, il server gira in UTC. */
+export function todayInRome(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now)
+}
+
+/**
+ * Finestra effettiva di una serie: parte dall'eventuale `startDate` della serie (in Coppa chi si qualifica
+ * può giocare subito) o da quella del turno, e finisce con il turno.
+ */
+export function seriesWindow(
+  round: Pick<Round, 'startDate' | 'durationDays'>,
+  series: Pick<Series, 'startDate'>,
+): { startDate: string; days: number } {
+  const roundEnd = addDays(round.startDate, round.durationDays)
+  const startDate = series.startDate ?? round.startDate
+  // Un inizio dopo la fine del turno non ha senso: la finestra resta comunque di almeno un giorno.
+  return { startDate, days: Math.min(MAX_WINDOW_DAYS, Math.max(1, daysBetween(startDate, roundEnd))) }
+}
+
+/** Le 24 ore di un giorno come stringa di '0'/'1' (formato salvato nel database). */
+export function encodeHours(hours: boolean[]): string {
+  return Array.from({ length: HOURS_PER_DAY }, (_, hour) => (hours[hour] === true ? '1' : '0')).join('')
+}
+
+export function decodeHours(text: string | undefined | null): boolean[] {
+  return Array.from({ length: HOURS_PER_DAY }, (_, hour) => text?.[hour] === '1')
+}
+
+/** Ore valide da mandare al database: 24 caratteri '0'/'1'. */
+export function isValidHoursText(value: unknown): value is string {
+  return typeof value === 'string' && /^[01]{24}$/.test(value)
+}
+
+export interface DayPayload {
+  day: number
+  hours: string
+  confirm: boolean
+}
+
+/**
+ * Giorni da mandare al server per salvare la bozza del GM. I giorni già confermati non si rimandano mai;
+ * `confirmDays` indica quali giorni (tra quelli non ancora confermati) vanno confermati ora.
+ */
+export function buildSavePayload(
+  draft: Availability,
+  alreadyConfirmed: boolean[],
+  confirmDays: ReadonlySet<number>,
+): DayPayload[] {
+  return draft.flatMap((hours, day) =>
+    alreadyConfirmed[day] ? [] : [{ day, hours: encodeHours(hours), confirm: confirmDays.has(day) }],
+  )
 }

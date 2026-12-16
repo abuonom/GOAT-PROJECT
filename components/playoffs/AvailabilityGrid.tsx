@@ -14,6 +14,8 @@ interface Props {
   onClear: () => void
   onConfirmDay: (day: number) => void
   onConfirmAll: () => void
+  /** Salvataggio in corso: i pulsanti di conferma restano fermi. */
+  busy?: boolean
 }
 
 const hourLabel = (hour: number) => String(hour).padStart(2, '0')
@@ -38,7 +40,7 @@ function cellStyle(free: boolean, weight: number, locked: boolean): React.CSSPro
 }
 
 export default function AvailabilityGrid({
-  availability, startDate, confirmed, onToggle, onFillEvenings, onClear, onConfirmDay, onConfirmAll,
+  availability, startDate, confirmed, onToggle, onFillEvenings, onClear, onConfirmDay, onConfirmAll, busy = false,
 }: Props) {
   const days = availability.length
   const allConfirmed = confirmed.every(Boolean)
@@ -91,8 +93,8 @@ export default function AvailabilityGrid({
                 🔒 Confermato
               </div>
             ) : (
-              <button key={day} onClick={() => confirmDay(day)}
-                className="text-[10px] font-bold py-1 rounded"
+              <button key={day} onClick={() => confirmDay(day)} disabled={busy}
+                className="text-[10px] font-bold py-1 rounded disabled:opacity-40"
                 style={{ background: 'rgba(74,222,128,0.1)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.25)', touchAction: 'manipulation' }}>
                 Conferma
               </button>
@@ -106,8 +108,8 @@ export default function AvailabilityGrid({
       </div>
 
       {!allConfirmed && (
-        <button onClick={confirmAll}
-          className="w-full text-xs font-semibold px-3 py-2 rounded-lg"
+        <button onClick={confirmAll} disabled={busy}
+          className="w-full text-xs font-semibold px-3 py-2 rounded-lg disabled:opacity-40"
           style={{ background: 'rgba(74,222,128,0.1)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.25)' }}>
           Conferma tutti i giorni
         </button>
