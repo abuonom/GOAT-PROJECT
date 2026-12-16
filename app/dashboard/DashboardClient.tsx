@@ -178,6 +178,17 @@ export default function DashboardClient({ profile, userEmail, isSuperAdmin, play
                 <span className="block text-xs mt-1" style={{ color: 'var(--text-sec)' }}>Inserisci i dati mancanti: l&apos;altezza decide i cartellini</span>
               </span>
             </button>
+            <button onClick={() => router.push('/admin/playoffs-demo')}
+              className="w-full rounded-xl p-5 text-left flex items-center gap-4"
+              style={{ background: 'var(--surface)', border: '1px solid var(--gold-dim)', cursor: 'pointer' }}>
+              <span className="text-3xl">🎬</span>
+              <span>
+                <span className="block font-display font-black text-base tracking-wide" style={{ color: 'var(--text)' }}>
+                  DEMO · DISPONIBILITÀ ORARIA <span className="text-[10px] align-middle ml-1 px-1.5 py-0.5 rounded" style={{ background: 'rgba(251,146,60,0.12)', color: '#fb923c' }}>PROVA</span>
+                </span>
+                <span className="block text-xs mt-1" style={{ color: 'var(--text-sec)' }}>Scegli due squadre e mostra come funziona, senza salvare nulla</span>
+              </span>
+            </button>
           </section>
         )}
 
