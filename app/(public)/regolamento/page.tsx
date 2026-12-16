@@ -51,9 +51,10 @@ const sections: Section[] = [
     title: 'Postseason',
     intro: 'Tre percorsi, un solo obiettivo: competere.',
     rules: [
-      { title: 'Play-In', text: 'Eliminazione secca. Durata: 48 ore.' },
-      { title: 'Playoff', text: 'Serie al meglio delle 5. Durata turno: 48 ore.' },
-      { title: 'Ernesto Cup', text: 'Gironi da completare entro 15 giorni dall’inizio della regular season. Fase a eliminazione diretta: 48 ore.' },
+      { title: 'Play-In', text: 'Eliminazione secca. Durata: 2 giorni.' },
+      { title: 'Playoff', text: 'Serie al meglio delle 5. Durata: primo turno 4 giorni, secondo turno, terzo turno e finali 3 giorni ciascuno.' },
+      { title: 'Ernesto Cup', text: 'Gironi da completare entro 15 giorni dall’inizio della regular season. Passano le prime due di ognuno dei 6 gironi più le 4 migliori terze: 16 squadre agli ottavi. Fase a eliminazione diretta, partita secca. Chi si qualifica può giocare subito il turno successivo, senza attendere la fine del turno precedente.' },
+      { title: 'Orari di gioco', text: 'Ogni GM segna sul sito, giorno per giorno, le ore in cui è libero (orario italiano). La sera (18-24) vale più del giorno (8-18); la notte (0-8) non conta. Finché entrambi i GM non hanno confermato un giorno, nessuno vede gli orari dell’altro. Una volta confermato, un giorno non si modifica più. Gli orari in comune dei giorni confermati da entrambi compaiono sul sito per i due GM. A fine turno, per le partite non ancora giocate, viene pubblicato chi è stato più disponibile.' },
     ],
   },
   {

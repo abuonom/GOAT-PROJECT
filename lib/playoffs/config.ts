@@ -13,11 +13,28 @@ export const HOUR_WEIGHTS: readonly number[] = Array.from({ length: HOURS_PER_DA
   return EVENING_WEIGHT
 })
 
-export const DEFAULT_ROUNDS: ReadonlyArray<{ name: string; durationDays: number }> = [
-  { name: 'Play-In', durationDays: 2 },
-  { name: 'Primo turno', durationDays: 4 },
-  { name: 'Secondo turno', durationDays: 3 },
-  { name: 'Finali', durationDays: 3 },
+export interface CalendarRound {
+  name: string
+  kind: 'playoff' | 'cup'
+  startDate: string
+  durationDays: number
+}
+
+/**
+ * Calendario della 3ª stagione (date in giorni di calendario italiani, primo e ultimo giorno inclusi).
+ * L'admin lo carica con un click dalla pagina del bracket e poi può ritoccare le date.
+ * In Coppa chi si qualifica può già giocare senza attendere la fine del turno precedente.
+ */
+export const SEASON_3_CALENDAR: readonly CalendarRound[] = [
+  { name: 'Coppa · Ottavi', kind: 'cup', startDate: '2026-12-31', durationDays: 4 },
+  { name: 'Coppa · Quarti', kind: 'cup', startDate: '2027-01-04', durationDays: 3 },
+  { name: 'Coppa · Semifinali', kind: 'cup', startDate: '2027-01-07', durationDays: 2 },
+  { name: 'Coppa · Finale', kind: 'cup', startDate: '2027-01-09', durationDays: 2 },
+  { name: 'Play-In', kind: 'playoff', startDate: '2027-01-11', durationDays: 2 },
+  { name: 'Playoff · Primo turno', kind: 'playoff', startDate: '2027-01-13', durationDays: 4 },
+  { name: 'Playoff · Secondo turno', kind: 'playoff', startDate: '2027-01-17', durationDays: 3 },
+  { name: 'Playoff · Terzo turno', kind: 'playoff', startDate: '2027-01-20', durationDays: 3 },
+  { name: 'Playoff · Finali', kind: 'playoff', startDate: '2027-01-23', durationDays: 3 },
 ]
 
 export const MIN_ROUND_DAYS = 1

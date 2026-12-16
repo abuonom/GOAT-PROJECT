@@ -10,6 +10,7 @@ interface Props {
   className?: string
   style?: React.CSSProperties
   ariaLabel?: string
+  disabled?: boolean
 }
 
 /**
@@ -17,7 +18,7 @@ interface Props {
  * e viene salvato solo se è un intero valido tra `min` e `max`. All'uscita dal campo
  * torna al valore salvato, quindi non resta mai un valore a metà.
  */
-export default function NumberField({ value, min, max, onCommit, className, style, ariaLabel }: Props) {
+export default function NumberField({ value, min, max, onCommit, className, style, ariaLabel, disabled }: Props) {
   const [draft, setDraft] = useState<string | null>(null)
 
   function handleChange(text: string) {
@@ -34,6 +35,7 @@ export default function NumberField({ value, min, max, onCommit, className, styl
       inputMode="numeric"
       pattern="[0-9]*"
       aria-label={ariaLabel}
+      disabled={disabled}
       value={draft ?? String(value)}
       onChange={e => handleChange(e.target.value)}
       onFocus={e => e.target.select()}
