@@ -2,6 +2,7 @@
 
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import type { Franchise } from '@/types/league'
+import { isFreedByReplacement, planClaimAdjustments } from '@/lib/league/replacement'
 
 export async function getAvailableFranchises(): Promise<{ franchises: Franchise[]; error?: string }> {
   const supabase = await createClient()
@@ -66,22 +67,45 @@ export async function claimFranchise(franchiseId: string): Promise<{ error?: str
     return { error: error.message }
   }
 
-  // Allinea subito i GC: il GM riceve quelli della franchigia (partite già inserite)
+  // Subentro: la franchigia era stata liberata da un altro GM nella stagione attiva?
+  const { data: franchiseEvents } = await admin
+    .from('audit_log')
+    .select('event_type, created_at')
+    .eq('season_id', season.id)
+    .eq('franchise_id', franchiseId)
+    .in('event_type', ['franchise_assigned', 'franchise_unassigned'])
+  const replacement = isFreedByReplacement(franchiseEvents ?? [])
+
+  // Allinea i GC: il GM riceve quelli della franchigia (partite già inserite) + bonus se subentra
   const { data: gcTotal } = await admin.rpc('franchise_gc_earned', {
     p_franchise_id: franchiseId,
     p_season_id: season.id,
   })
   const { data: balance } = await admin.rpc('get_gc_balance', { p_user_id: user.id, p_season_id: season.id })
-  const delta = (gcTotal ?? 0) - (balance ?? 0)
-  if (delta !== 0) {
+  const adjustments = planClaimAdjustments({
+    franchiseEarned: gcTotal ?? 0,
+    balance: balance ?? 0,
+    replacement,
+  })
+  for (const adj of adjustments) {
     await admin.from('gm_credit_ledger').insert({
       season_id: season.id,
       user_id: user.id,
-      amount: delta,
+      amount: adj.amount,
       type: 'adjustment',
-      note: 'Allineamento GC alla presa della franchigia',
+      note: adj.note,
       created_by: user.id,
     })
   }
+
+  // Traccia la presa: chiude l'eventuale "franchigia libera" e non riconcede il bonus
+  await admin.from('audit_log').insert({
+    event_type: 'franchise_assigned',
+    actor_id: user.id,
+    subject_id: user.id,
+    season_id: season.id,
+    franchise_id: franchiseId,
+    new_value: { replacement, bonus_gc: replacement ? 5 : 0 },
+  })
   return {}
 }
