@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { DISABLED_BAN_DURATION, isBanned } from '@/lib/league/replacement'
 
 async function requireAdmin() {
   const supabase = await createClient()
@@ -53,7 +54,14 @@ export async function GET() {
     }
   }
 
-  const enriched = (users as Array<{ id: string; email?: string; created_at: string; last_sign_in_at?: string | null; email_confirmed_at?: string | null }>).map(u => ({
+  // Utenti con storico (franchigia in qualunque stagione, crediti, acquisti): non eliminabili
+  const historyIds = new Set<string>()
+  for (const table of ['league_members', 'gm_credit_ledger', 'gm_shop_transactions'] as const) {
+    const { data: rows } = await adminClient.from(table).select('user_id')
+    for (const r of (rows ?? []) as Array<{ user_id: string }>) historyIds.add(r.user_id)
+  }
+
+  const enriched = (users as Array<{ id: string; email?: string; created_at: string; last_sign_in_at?: string | null; email_confirmed_at?: string | null; banned_until?: string | null }>).map(u => ({
     id: u.id,
     email: u.email,
     created_at: u.created_at,
@@ -63,6 +71,8 @@ export async function GET() {
     role: profileMap[u.id]?.role ?? 'gm',
     franchiseName: franchiseMap[u.id]?.franchiseName ?? null,
     franchiseAbbr: franchiseMap[u.id]?.franchiseAbbr ?? null,
+    disabled: isBanned(u.banned_until),
+    hasHistory: historyIds.has(u.id),
   }))
 
   return NextResponse.json({ users: enriched })
@@ -77,6 +87,19 @@ export async function DELETE(request: Request) {
   if (userId === admin.id) return NextResponse.json({ error: 'Non puoi eliminare il tuo account' }, { status: 400 })
 
   const adminClient = createAdminClient()
+
+  // Un account con storico (squadra, crediti, acquisti) non si elimina: si disattiva.
+  for (const table of ['league_members', 'gm_credit_ledger', 'gm_shop_transactions', 'gm_shop_upgrades', 'goat_draft_participants'] as const) {
+    const { count, error: countError } = await adminClient
+      .from(table).select('user_id', { count: 'exact', head: true }).eq('user_id', userId)
+    if (countError) return NextResponse.json({ error: countError.message }, { status: 500 })
+    if ((count ?? 0) > 0) {
+      return NextResponse.json({
+        error: 'Questo account ha uno storico (squadra, crediti o acquisti) e non si può eliminare. Usa "Disattiva": non potrà più accedere ma lo storico resta.',
+      }, { status: 409 })
+    }
+  }
+
   const { error } = await adminClient.auth.admin.deleteUser(userId)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
@@ -101,6 +124,40 @@ export async function PATCH(request: Request) {
     if (!password || password.length < 6) return NextResponse.json({ error: 'Password di almeno 6 caratteri' }, { status: 400 })
     const { error } = await adminClient.auth.admin.updateUserById(userId, { password })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+
+  // Disattiva / riattiva l'account (non cancella nulla)
+  if (action === 'disable' || action === 'enable') {
+    if (userId === admin.id) return NextResponse.json({ error: 'Non puoi disattivare il tuo account' }, { status: 400 })
+    const { error } = await adminClient.auth.admin.updateUserById(userId, {
+      ban_duration: action === 'disable' ? DISABLED_BAN_DURATION : 'none',
+    })
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+
+  // Sostituisci GM: libera la franchigia nella stagione attiva (lo storico resta)
+  if (action === 'release_franchise') {
+    const { data: season } = await adminClient.from('seasons').select('id').eq('status', 'active').single()
+    if (!season) return NextResponse.json({ error: 'Nessuna stagione attiva' }, { status: 400 })
+
+    const { data: member } = await adminClient
+      .from('league_members').select('id, franchise_id')
+      .eq('season_id', season.id).eq('user_id', userId).maybeSingle()
+    if (!member) return NextResponse.json({ error: 'Questo utente non ha una squadra nella stagione attiva' }, { status: 400 })
+
+    const { error: delError } = await adminClient.from('league_members').delete().eq('id', member.id)
+    if (delError) return NextResponse.json({ error: delError.message }, { status: 500 })
+
+    await adminClient.from('audit_log').insert({
+      event_type: 'franchise_unassigned',
+      actor_id: admin.id,
+      subject_id: userId,
+      season_id: season.id,
+      franchise_id: member.franchise_id,
+      reason: 'Sostituzione GM',
+    })
     return NextResponse.json({ success: true })
   }
 

@@ -15,6 +15,8 @@ interface AdminUser {
   role: 'gm' | 'admin'
   franchiseName: string | null
   franchiseAbbr: string | null
+  disabled?: boolean
+  hasHistory?: boolean
 }
 
 type Tab = 'notifications' | 'users' | 'credits' | 'season'
@@ -305,6 +307,36 @@ export default function AdminPage() {
     if (json.error) { showToast(json.error, false); setActing(null); return }
     setUsers(prev => prev.filter(u => u.id !== userId))
     setActing(null)
+  }
+
+  async function patchUser(userId: string, body: Record<string, unknown>, okMessage: string) {
+    setActing(userId)
+    const res = await fetch('/api/admin/users', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, ...body }),
+    })
+    const json = await res.json()
+    setActing(null)
+    if (json.error) { showToast(json.error, false); return false }
+    showToast(okMessage)
+    return true
+  }
+
+  async function setDisabled(user: AdminUser, disable: boolean) {
+    const label = user.display_name ?? user.email
+    if (disable && !confirm(`Disattivare l'account di ${label}? Non potrà più accedere, ma squadra, crediti e storico restano.`)) return
+    if (await patchUser(user.id, { action: disable ? 'disable' : 'enable' }, disable ? 'Account disattivato' : 'Account riattivato')) {
+      setUsers(prev => prev.map(u => u.id === user.id ? { ...u, disabled: disable } : u))
+    }
+  }
+
+  async function releaseFranchise(user: AdminUser) {
+    const label = user.display_name ?? user.email
+    if (!confirm(`Sostituire ${label} su ${user.franchiseName}? La squadra torna libera: il nuovo GM la sceglie dalla dashboard e riceve i GC della franchigia +5. Lo storico resta.`)) return
+    if (await patchUser(user.id, { action: 'release_franchise' }, 'Squadra liberata: il nuovo GM può sceglierla')) {
+      setUsers(prev => prev.map(u => u.id === user.id ? { ...u, franchiseName: null, franchiseAbbr: null } : u))
+    }
   }
 
   async function handleResetPassword() {
@@ -729,6 +761,12 @@ export default function AdminPage() {
                                 non confermato
                               </span>
                             )}
+                            {user.disabled && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0"
+                                style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.25)' }}>
+                                disattivato
+                              </span>
+                            )}
                             {isSelf && <span className="text-[10px]" style={{ color: 'var(--text-dim)' }}>(tu)</span>}
                           </div>
                           {user.display_name && (
@@ -770,11 +808,25 @@ export default function AdminPage() {
                             style={{ background: 'rgba(96,165,250,0.08)', color: '#60a5fa', border: '1px solid rgba(96,165,250,0.25)' }}>
                             {isDisabled ? '…' : 'Reset pwd'}
                           </button>
-                          <button onClick={() => deleteUser(user.id, user.email ?? '')} disabled={isDisabled}
+                          {user.franchiseName && (
+                            <button onClick={() => releaseFranchise(user)} disabled={isDisabled}
+                              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                              style={{ background: 'rgba(52,211,153,0.08)', color: '#34d399', border: '1px solid rgba(52,211,153,0.25)' }}>
+                              {isDisabled ? '…' : 'Sostituisci GM'}
+                            </button>
+                          )}
+                          <button onClick={() => setDisabled(user, !user.disabled)} disabled={isDisabled}
                             className="text-xs font-semibold px-2.5 py-1.5 rounded-lg"
-                            style={{ background: 'rgba(239,68,68,0.08)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
-                            {isDisabled ? '…' : 'Elimina'}
+                            style={{ background: 'rgba(251,146,60,0.08)', color: '#fb923c', border: '1px solid rgba(251,146,60,0.25)' }}>
+                            {isDisabled ? '…' : user.disabled ? 'Riattiva' : 'Disattiva'}
                           </button>
+                          {!user.hasHistory && (
+                            <button onClick={() => deleteUser(user.id, user.email ?? '')} disabled={isDisabled}
+                              className="text-xs font-semibold px-2.5 py-1.5 rounded-lg"
+                              style={{ background: 'rgba(239,68,68,0.08)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
+                              {isDisabled ? '…' : 'Elimina'}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
